@@ -1,0 +1,211 @@
+// Headless-Chrome check of the ?map=, ?template= and postMessage hand-over.
+// Needs a running dev server (default http://localhost:45001, override with APP)
+// and playwright-core (set PLAYWRIGHT_CORE to its folder if it is not installed here).
+import http from "node:http";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || "playwright-core");
+const APP = process.env.APP || "http://localhost:45001";
+const SHOT = process.env.SHOT || "";
+
+const ONE_ROW = [
+  "source_code,source_display,target_code,target_display,relationship_type",
+  "openEHR-EHR-CLUSTER.medication.v1/items[at0071],Form,736542009,Pharmaceutical dose form (dose form),TARGET_EQUIVALENT",
+  "",
+].join("\n");
+
+// Other origins: 45002 allows CORS and hosts the map, the host page and the iframe host; 45003 does not allow CORS.
+function serve(port, cors) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const headers = { "content-type": "text/plain" };
+      if (cors) headers["access-control-allow-origin"] = "*";
+      if (req.url.startsWith("/one.csv")) { res.writeHead(200, headers); res.end(ONE_ROW); return; }
+      if (req.url.startsWith("/bad.csv")) { res.writeHead(200, headers); res.end("<html>not a map</html>"); return; }
+      if (req.url.startsWith("/host.html")) { res.writeHead(200, { "content-type": "text/html" }); res.end("<!doctype html><title>host</title>"); return; }
+      res.writeHead(404, headers); res.end("nope");
+    });
+    server.listen(port, () => resolve(server));
+  });
+}
+
+const results = [];
+function check(name, ok, detail = "") {
+  results.push(ok);
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`);
+}
+
+const suggestionCount = (page) => page.evaluate(() => {
+  const text = document.querySelector("#stats")?.textContent || "";
+  return Number(/(\d+)\s*mapping suggestion/.exec(text)?.[1] ?? -1);
+});
+
+const cors = await serve(45002, true);
+const noCors = await serve(45003, false);
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+
+async function open(url) {
+  const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url);
+  return { page, errors };
+}
+const settle = (page) => page.waitForFunction(() => /\d+\s*mapping suggestion/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 30000 });
+
+try {
+  // Baseline: the default map.
+  {
+    const { page } = await open(`${APP}/termviz-mapper-test.html`);
+    await settle(page);
+    const n = await suggestionCount(page);
+    check("baseline: default map loads", n > 1, `suggestions=${n}`);
+    await page.close();
+  }
+
+  // 1. ?map= with the bundled map (same origin, relative path)
+  {
+    const { page, errors } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent("/maps/ips-snap2snomed.csv")}`);
+    await settle(page);
+    await page.waitForFunction(() => !document.querySelector("#handoff")?.textContent.includes("Loading"), null, { timeout: 30000 });
+    const n = await suggestionCount(page);
+    const msg = await page.locator("#handoff").innerText().catch(() => "");
+    check("?map= bundled ips-snap2snomed.csv", n > 1 && !/could not/.test(msg), `suggestions=${n} note="${msg}"`);
+    check("?map= no page errors", errors.length === 0, errors.join("|"));
+    if (SHOT) await page.screenshot({ path: SHOT });
+    await page.close();
+  }
+
+  // 1b. ?map= absolute cross-origin URL with CORS -> exactly one suggestion
+  {
+    const { page } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent("http://localhost:45002/one.csv")}`);
+    await page.waitForFunction(() => /\b1 mapping suggestion\b/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
+    const n = await suggestionCount(page);
+    check("?map= cross-origin URL with CORS", n === 1, `suggestions=${n}`);
+    await page.close();
+  }
+
+  // 1c. ?map= error cases
+  for (const [name, map, expect] of [
+    ["?map= server without CORS shows error", "http://localhost:45003/one.csv", /CORS/],
+    ["?map= HTTP 404 shows error", "http://localhost:45002/missing.csv", /404/],
+    ["?map= not a map shows error", "http://localhost:45002/bad.csv", /Not a valid Snap2SNOMED map/],
+    ["?map= non-http scheme shows error", "javascript:alert(1)", /Only http/],
+  ]) {
+    const { page } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent(map)}`);
+    await page.waitForFunction(() => document.querySelector("#handoff") && !document.querySelector("#handoff").hidden && /could not be loaded/.test(document.querySelector("#handoff").textContent), null, { timeout: 30000 }).catch(() => {});
+    const msg = await page.locator("#handoff").innerText().catch(() => "");
+    check(name, expect.test(msg), `"${msg}"`);
+    await page.close();
+  }
+
+  // 1d. ?template= with a bad URL falls back to IPS and shows an error
+  {
+    const { page } = await open(`${APP}/termviz-mapper-test.html?template=${encodeURIComponent("http://localhost:45002/bad.csv")}`);
+    await page.waitForFunction(() => /could not be loaded/.test(document.querySelector("#handoff")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
+    const msg = await page.locator("#handoff").innerText().catch(() => "");
+    await settle(page);
+    check("?template= bad URL shows error, IPS still loads", /\?template=/.test(msg) && (await suggestionCount(page)) > 1, `"${msg}"`);
+    await page.close();
+  }
+
+  // 1e. ?template= (valid OPT) together with ?map=
+  {
+    const url = `${APP}/termviz-mapper-test.html?template=${encodeURIComponent("/models/International_Patient_Summary.opt")}&map=${encodeURIComponent("http://localhost:45002/one.csv")}`;
+    const { page, errors } = await open(url);
+    await page.waitForFunction(() => /\b1 mapping suggestion\b/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 45000 }).catch(() => {});
+    const n = await suggestionCount(page);
+    const msg = await page.locator("#handoff").innerText().catch(() => "");
+    check("?template= + ?map= together", n === 1 && !/could not/.test(msg) && errors.length === 0, `suggestions=${n} note="${msg}" errors=${errors.join("|")}`);
+    await page.close();
+  }
+
+  // 2. postMessage from a host page on another origin (popup-like: page opened in an iframe)
+  {
+    const host = await browser.newPage();
+    await host.goto("http://localhost:45002/host.html");
+    await host.evaluate((app) => {
+      window.inbox = [];
+      window.addEventListener("message", (e) => window.inbox.push({ origin: e.origin, data: e.data }));
+      const frame = document.createElement("iframe");
+      frame.id = "tv";
+      frame.style.cssText = "width:1400px;height:800px";
+      frame.src = `${app}/termviz-mapper-test.html`;
+      document.body.append(frame);
+    }, APP);
+    const wait = (type, from = 0) => host.waitForFunction(([t, f]) => window.inbox.slice(f).some((m) => m.data?.type === t), [type, from], { timeout: 45000 });
+    const send = (msg) => host.evaluate((m) => document.querySelector("#tv").contentWindow.postMessage(m, "*"), msg);
+    const last = (type) => host.evaluate((t) => [...window.inbox].reverse().find((m) => m.data?.type === t), type);
+
+    await wait("termviz:ready");
+    const ready = await last("termviz:ready");
+    check("iframe: termviz:ready posted to parent", ready?.origin === new URL(APP).origin, JSON.stringify(ready));
+
+    // sent immediately, possibly before the model is ready: must be queued
+    let from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "termviz:load-map", csv: ONE_ROW, id: 7 });
+    await wait("termviz:map-loaded", from);
+    const loaded = (await last("termviz:map-loaded")).data;
+    check("postMessage csv -> map-loaded reply", loaded.attached === 1 && Array.isArray(loaded.missing) && typeof loaded.skipped === "number" && loaded.id === 7, JSON.stringify(loaded));
+    const inner = host.frames().find((f) => f.url().includes("termviz-mapper-test"));
+    const n = await inner.evaluate(() => Number(/(\d+)\s*mapping suggestion/.exec(document.querySelector("#stats").textContent)?.[1]));
+    check("postMessage csv applied in the page", n === 1, `suggestions=${n}`);
+
+    from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "termviz:load-map", url: "http://localhost:45002/one.csv" });
+    await wait("termviz:map-loaded", from);
+    check("postMessage url -> map-loaded reply", (await last("termviz:map-loaded")).data.attached === 1);
+
+    from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "termviz:load-map", csv: "this,is,not\na map" });
+    await wait("termviz:map-error", from);
+    const bad = (await last("termviz:map-error")).data;
+    check("postMessage bad csv -> map-error reply", /Not a valid Snap2SNOMED map/.test(bad.message), bad.message);
+
+    from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "termviz:load-map", url: "http://localhost:45003/one.csv" });
+    await wait("termviz:map-error", from);
+    check("postMessage url without CORS -> map-error reply", /CORS/.test((await last("termviz:map-error")).data.message));
+
+    from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "termviz:load-map", url: "file:///etc/passwd" });
+    await wait("termviz:map-error", from);
+    check("postMessage non-http url -> map-error reply", /Only http/.test((await last("termviz:map-error")).data.message));
+
+    from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "something-else", csv: ONE_ROW });
+    await send({ type: "termviz:load-map", csv: ONE_ROW, id: "after" });
+    await wait("termviz:map-loaded", from);
+    const after = await host.evaluate((f) => window.inbox.slice(f).map((m) => m.data?.type), from);
+    check("unknown message type ignored (no reply)", after.length === 1 && after[0] === "termviz:map-loaded", JSON.stringify(after));
+    await host.close();
+  }
+
+  // 3. Message queued before the model is ready (opened in a popup by a host)
+  {
+    const host = await browser.newPage();
+    await host.goto("http://localhost:45002/host.html");
+    const reply = await host.evaluate((app) => new Promise((resolve) => {
+      const popup = window.open(`${app}/termviz-mapper-test.html`);
+      // Do not wait for termviz:ready: send straight away, repeatedly, until the first reply.
+      window.addEventListener("message", (e) => { if (/map-/.test(e.data?.type || "")) resolve(e.data); });
+      let sent = false;
+      window.addEventListener("message", (e) => {
+        if (e.data?.type === "termviz:ready" && !sent) {
+          sent = true;
+          popup.postMessage({ type: "termviz:load-map", csv: "x" }, "*"); // queued before model is ready
+        }
+      });
+    }), APP);
+    check("popup: ready then early message gets a reply", reply.type === "termviz:map-error" || reply.type === "termviz:map-loaded", JSON.stringify(reply));
+    await host.close();
+  }
+} finally {
+  await browser.close();
+  cors.close();
+  noCors.close();
+}
+const failed = results.filter((ok) => !ok).length;
+console.log(`\n${results.length - failed}/${results.length} passed`);
+process.exit(failed ? 1 : 0);

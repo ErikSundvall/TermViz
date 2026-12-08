@@ -1023,6 +1023,10 @@ a.term:hover, a.code-link:hover { color: var(--teal-deep); }
   margin: 8px 18px;
   color: var(--danger);
 }
+.note {
+  margin: 8px 18px;
+  color: var(--muted);
+}
 
 svg { display: block; }
 

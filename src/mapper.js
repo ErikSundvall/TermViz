@@ -2158,10 +2158,179 @@ document.querySelector("#treeSide")?.addEventListener("click", () => {
   fitTree();
 });
 
-loadIpsModel().then(showModel).catch((error) => {
-  errorBox.hidden = false;
-  errorBox.textContent = error instanceof Error ? error.message : String(error);
-  snomedCaption.textContent = "The template could not be read.";
+// ---- Hand-over from another application: ?map=<url>, ?template=<url> and window.postMessage ----
+
+const handoffBox = document.querySelector("#handoff");
+
+function handoffMessage(text, failed) {
+  if (!handoffBox) return;
+  handoffBox.hidden = !text;
+  handoffBox.textContent = text || "";
+  handoffBox.classList.toggle("error", Boolean(failed));
+  handoffBox.classList.toggle("note", !failed);
+  handoffBox.setAttribute("role", failed ? "alert" : "status");
+}
+
+function describeError(error) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function httpUrl(value) {
+  let url;
+  try {
+    url = new URL(String(value || "").trim(), window.location.href);
+  } catch {
+    throw new Error(`Not a valid URL: ${value}`);
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("Only http(s) URLs can be loaded.");
+  }
+  return url.href;
+}
+
+async function fetchMapText(value) {
+  const url = httpUrl(value);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch {
+    throw new Error(`Could not fetch the map at ${url}. The server may be unreachable or may not allow cross-origin requests (CORS).`);
+  }
+  if (!response.ok) throw new Error(`The map URL returned ${response.status}.`);
+  return response.text();
+}
+
+// Parses Snap2SNOMED text and applies it like the Load mapping suggestions dialog.
+async function applyMapText(text) {
+  const rows = parseSnapMap(text);
+  if (!rows.length) {
+    throw new Error("Not a valid Snap2SNOMED map. Expected a CSV or TSV with the columns source_code, source_display, target_code, target_display and relationship_type.");
+  }
+  return applyMapRows(rows);
+}
+
+function mapNotes(result) {
+  const notes = [];
+  if (result.skipped) notes.push(`Left out ${result.skipped} inactive or unknown codes.`);
+  if (result.missing.length) notes.push(`Not in this template: ${result.missing.join(", ")}`);
+  return notes;
+}
+
+let resolveModelReady;
+let rejectModelReady;
+const modelReady = new Promise((resolve, reject) => {
+  resolveModelReady = resolve;
+  rejectModelReady = reject;
 });
+modelReady.catch(() => {});
+// Hand-overs run one at a time, in arrival order, after the template model is ready.
+let handoffQueue = modelReady;
+
+function enqueueHandoff(task) {
+  const run = handoffQueue.then(task);
+  handoffQueue = run.catch(() => {});
+  return run;
+}
+
+function replyTarget(event) {
+  return event.origin && event.origin !== "null" ? event.origin : "*";
+}
+
+function reply(event, payload) {
+  const target = event.source;
+  if (!target || typeof target.postMessage !== "function") return;
+  try {
+    target.postMessage(payload, replyTarget(event));
+  } catch {
+    // The sender went away.
+  }
+}
+
+window.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || typeof data !== "object" || data.type !== "termviz:load-map") return;
+  const id = data.id;
+  const withId = (payload) => (id === undefined ? payload : { ...payload, id });
+  if (typeof data.csv !== "string" && typeof data.url !== "string") {
+    reply(event, withId({ type: "termviz:map-error", message: "Send either csv (the map as text) or url (an http or https address)." }));
+    return;
+  }
+  enqueueHandoff(async () => {
+    try {
+      handoffMessage("Loading mapping suggestions…", false);
+      const text = typeof data.csv === "string" ? data.csv : await fetchMapText(data.url);
+      const result = await applyMapText(text);
+      const notes = mapNotes(result);
+      handoffMessage(notes.length ? `Loaded ${result.attached.length} paths. ${notes.join(" ")}` : "", false);
+      reply(event, withId({
+        type: "termviz:map-loaded",
+        attached: result.attached.length,
+        skipped: result.skipped,
+        missing: result.missing,
+      }));
+    } catch (error) {
+      handoffMessage(describeError(error), true);
+      reply(event, withId({ type: "termviz:map-error", message: describeError(error) }));
+    }
+  }).catch(() => {});
+});
+
+// Tell a host window (opener or parent frame) that it can send termviz:load-map.
+function announceReady() {
+  const hosts = new Set();
+  if (window.opener && window.opener !== window) hosts.add(window.opener);
+  if (window.parent && window.parent !== window) hosts.add(window.parent);
+  for (const host of hosts) {
+    try {
+      host.postMessage({ type: "termviz:ready" }, "*");
+    } catch {
+      // The host went away.
+    }
+  }
+}
+
+async function startFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const templateParam = params.get("template");
+  const mapParam = params.get("map");
+  let templateFailed = false;
+  try {
+    if (templateParam) {
+      try {
+        const model = await loadTemplateFromUrl(httpUrl(templateParam));
+        const graphError = await showModel(model);
+        if (graphError) throw graphError;
+      } catch (error) {
+        templateFailed = true;
+        handoffMessage(`The template from ?template= could not be loaded: ${describeError(error)}`, true);
+        await showModel(await loadIpsModel());
+      }
+    } else {
+      await showModel(await loadIpsModel());
+    }
+  } catch (error) {
+    errorBox.hidden = false;
+    errorBox.textContent = describeError(error);
+    snomedCaption.textContent = "The template could not be read.";
+    rejectModelReady(error);
+    return;
+  }
+  resolveModelReady();
+  if (!mapParam) return;
+  if (templateFailed) return;
+  await enqueueHandoff(async () => {
+    try {
+      handoffMessage("Loading mapping suggestions from ?map= …", false);
+      const result = await applyMapText(await fetchMapText(mapParam));
+      const notes = mapNotes(result);
+      handoffMessage(notes.length ? `Loaded ${result.attached.length} paths. ${notes.join(" ")}` : "", false);
+    } catch (error) {
+      handoffMessage(`The map from ?map= could not be loaded: ${describeError(error)}`, true);
+    }
+  });
+}
+
+announceReady();
+startFromUrl();
 
 window.addEventListener("resize", () => relayout());
