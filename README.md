@@ -16,6 +16,41 @@ Terminology visualisation for the browser. The original component (2013) drew a 
 
 SNOMED CT content is shown under the affiliate licence terms that apply to you. The Nordic server used here is a public HL7 terminology endpoint; it is not a bulk extract of SNOMED CT.
 
+## Handing a suggestion list to the bench from another application
+
+Another application that already produces SNOMED CT mapping suggestions can pass them to the bench in two ways. Both take the same Snap2SNOMED CSV or TSV as **Load mapping suggestions** (`source_code`, `source_display`, `target_code`, `target_display`, `relationship_type`) and replace the suggestions that are showing.
+
+**Link parameters.** Open `termviz-mapper-test.html?map=<url>`, with the map address URL-encoded, for example `termviz-mapper-test.html?map=https%3A%2F%2Fexample.org%2Fmy-map.csv`. After the template has loaded, the page fetches the address with GET and applies it. `?template=<url>` is optional and loads a template from a URL the same way **Load template** does, in place of the International Patient Summary. Only `http` and `https` addresses are accepted. If the fetch fails, or the file is not a map, the page shows the reason under the header. If the template cannot be loaded the page falls back to the International Patient Summary and skips the map. A map on another origin is only readable if that server sends `Access-Control-Allow-Origin` (CORS). GitHub Pages and raw.githubusercontent.com do.
+
+**postMessage.** Open the bench as a popup (`window.open`) or in an iframe and send it a message. The bench posts `{ type: "termviz:ready" }` to `window.opener` and `window.parent` as soon as it listens, and queues any map that arrives before its template is ready, so a host can send straight away.
+
+```js
+const bench = window.open("https://erik-sundvalls-bots.github.io/TermViz/termviz-mapper-test.html");
+window.addEventListener("message", (event) => {
+  if (event.data?.type === "termviz:ready") {
+    bench.postMessage({ type: "termviz:load-map", csv: mapAsCsvText }, "https://erik-sundvalls-bots.github.io");
+  } else if (event.data?.type === "termviz:map-loaded") {
+    console.log(event.data.attached, event.data.skipped, event.data.missing);
+  } else if (event.data?.type === "termviz:map-error") {
+    console.warn(event.data.message);
+  }
+});
+```
+
+| Message | Direction | Shape |
+| --- | --- | --- |
+| load a map from text | host → bench | `{ type: "termviz:load-map", csv: "<csv text>" }` |
+| load a map from a URL | host → bench | `{ type: "termviz:load-map", url: "https://…" }` (GET, http or https, needs CORS) |
+| ready | bench → host | `{ type: "termviz:ready" }` |
+| success | bench → host | `{ type: "termviz:map-loaded", attached: <n>, skipped: <n>, missing: [...] }` |
+| failure | bench → host | `{ type: "termviz:map-error", message: "..." }` |
+
+`attached` is the number of template paths that received suggestions, `skipped` the number of rows left out because their SNOMED CT code is inactive or unknown, and `missing` the source paths that are not in the loaded template. A `load-map` message may carry an `id`, which is echoed in the reply. The reply goes to the sender with the sender’s origin as target. Messages of any other type are ignored, and a message can only load a map.
+
+A POST cannot be used. The page is static, and GitHub Pages answers a POST with 405. To send a list from a server, serve it as a file and pass its address in `?map=`, or open the bench in the user’s browser and use postMessage.
+
+`node scripts/check-handoff.mjs` tests both ways in headless Chrome. It needs a dev server on port 45001 (or `APP=<base url>`) and `playwright-core`, which is not a dependency of this project.
+
 ## GitHub Pages
 
 The fork publishes a static build at [erik-sundvalls-bots.github.io/TermViz](https://erik-sundvalls-bots.github.io/TermViz/). `npm run pages` builds with `base` `/TermViz/` and copies the 2013 scripts the legacy page still loads. That output is the `gh-pages` branch.
