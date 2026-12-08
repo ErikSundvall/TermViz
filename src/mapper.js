@@ -2086,12 +2086,15 @@ async function applyListRows(rows) {
 
 // One entry for every incoming map. A list is shown as its own tree when
 //   - the caller asks for it (listOnly), or
-//   - no template was supplied (no working ?template=, no Load template) and no source_code is an openEHR path, or
-//   - no template was supplied and none of the openEHR paths is in the default template.
-// Otherwise the map is matched against the template as before.
-async function applyIncomingMap(rows, { listOnly = false } = {}) {
+//   - the map was handed over by a call (?map=, postMessage: handoff) and no template was supplied
+//     (no working ?template=, nothing loaded with Load template), whatever its source codes are, or
+//   - the map came from the Load mapping suggestions dialog, no template was supplied, and either no
+//     source_code is an openEHR path or none of them is in the template shown (the default one).
+// Otherwise the map is matched against the template as before. The dialog never switches to a list
+// just because the default template was not chosen explicitly.
+async function applyIncomingMap(rows, { listOnly = false, handoff = false } = {}) {
   const templateGiven = state.userTemplate;
-  if (listOnly || (!templateGiven && !rows.some((row) => isOpenEhrPath(row.sourceCode)))) {
+  if (listOnly || (handoff && !templateGiven) || (!templateGiven && !rows.some((row) => isOpenEhrPath(row.sourceCode)))) {
     return applyListRows(rows);
   }
   if (state.model?.kind === "list" && state.templateModel) await showModel(state.templateModel);
@@ -2312,7 +2315,7 @@ window.addEventListener("message", (event) => {
     try {
       handoffMessage("Loading mapping suggestions…", false);
       const text = typeof data.csv === "string" ? data.csv : await fetchMapText(data.url);
-      const result = await applyMapText(text, { listOnly: data.listOnly === true });
+      const result = await applyMapText(text, { listOnly: data.listOnly === true, handoff: true });
       const notes = mapNotes(result);
       handoffMessage(notes.length ? `Loaded ${result.attached.length} paths. ${notes.join(" ")}` : "", false);
       reply(event, withId({
@@ -2377,7 +2380,7 @@ async function startFromUrl() {
     try {
       handoffMessage("Loading mapping suggestions from ?map= …", false);
       const listOnly = params.get("list") === "1" || params.get("mode") === "list";
-      const result = await applyMapText(await fetchMapText(mapParam), { listOnly });
+      const result = await applyMapText(await fetchMapText(mapParam), { listOnly, handoff: true });
       const notes = mapNotes(result);
       handoffMessage(notes.length ? `Loaded ${result.attached.length} paths. ${notes.join(" ")}` : "", false);
     } catch (error) {
