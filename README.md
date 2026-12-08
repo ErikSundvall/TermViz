@@ -42,10 +42,12 @@ window.addEventListener("message", (event) => {
 | load a map from text | host → bench | `{ type: "termviz:load-map", csv: "<csv text>" }` |
 | load a map from a URL | host → bench | `{ type: "termviz:load-map", url: "https://…" }` (GET, http or https, needs CORS) |
 | ready | bench → host | `{ type: "termviz:ready" }` |
-| success | bench → host | `{ type: "termviz:map-loaded", attached: <n>, skipped: <n>, missing: [...] }` |
+| success | bench → host | `{ type: "termviz:map-loaded", attached: <n>, skipped: <n>, missing: [...], mode: "template" or "list" }` |
 | failure | bench → host | `{ type: "termviz:map-error", message: "..." }` |
 
 `attached` is the number of template paths that received suggestions, `skipped` the number of rows left out because their SNOMED CT code is inactive or unknown, and `missing` the source paths that are not in the loaded template. A `load-map` message may carry an `id`, which is echoed in the reply. The reply goes to the sender with the sender’s origin as target. Messages of any other type are ignored, and a message can only load a map.
+
+**A list without a template.** The incoming data may be just a list, with no information model. The lower panel then shows the list as its own tree, and the SNOMED CT graph above still shows the suggested concepts. A map is shown as a list when the caller asks for it (`?list=1`, `?mode=list`, or `listOnly: true` in the message), or when no template was supplied (no working `?template=`, nothing loaded with **Load template**) and either none of the `source_code` values is an openEHR path, or none of the openEHR paths is in the default International Patient Summary template. A slash-separated `source_code` such as `Vitals/Blood pressure/Systolic` becomes a hierarchy under one root; any other code becomes one item directly under the root, labelled with `source_display`. OK, Dismiss and the relationship menu work on list items. The tree starts turned once, as after one press of Rotate tree (root at the left), and Rotate tree still works. If a template was supplied and the map does not match it, the page reports an error. The `map-loaded` reply carries `mode: "template"` or `mode: "list"`. The longer guide for developers is [public/mapper-handoff.md](public/mapper-handoff.md), published at `/TermViz/mapper-handoff.md` and linked from the page header as “Connecting from another application”.
 
 A POST cannot be used. The page is static, and GitHub Pages answers a POST with 405. To send a list from a server, serve it as a file and pass its address in `?map=`, or open the bench in the user’s browser and use postMessage.
 

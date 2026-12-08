@@ -56,6 +56,13 @@ button, input { font: inherit; color: inherit; }
 
 .brand-mark:hover { text-decoration: underline; }
 
+.brand-help {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.brand-help:hover { color: var(--teal-deep); }
+
 .eyebrow {
   margin: 0;
   letter-spacing: 0.14em;

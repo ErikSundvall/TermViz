@@ -1,7 +1,7 @@
 import * as d3 from "d3";
 import { CATEGORY_HATCHES, NODE_COLORS, burstGraph, categoryPatternId, hatchInk, inkOf, renderSnomedDag, renderSnomedForce, renderSnomedTangled, renderTemplateTree, zoomGraph } from "./termviz-2.js";
 import { loadIpsModel, loadTemplateFromText, loadTemplateFromUrl } from "./ips-model.js";
-import { RELATIONSHIPS, attachSnapMap, parseSnapMap, relationshipText, serializeSnapMap } from "./snap2snomed.js";
+import { RELATIONSHIPS, attachSnapMap, buildListModel, isOpenEhrPath, parseSnapMap, relationshipText, serializeSnapMap } from "./snap2snomed.js";
 import { leastCommonParents } from "./lcp.js";
 import { cacheSize, cachedConcept, closureToRoot, conceptIsPlaceable, directChildren, lookupDescriptions, snomedBrowserUrl } from "./snomed.js";
 
@@ -44,6 +44,8 @@ const state = {
   mapRelations: new Map(),
   dismissIdle: new Set(),
   treeDirection: "bottom",
+  templateModel: null,
+  userTemplate: false,
   snomedLayout: "sugiyama",
   clustering: true,
   expandedClusters: new Set(),
@@ -1343,7 +1345,9 @@ function shelfHidden() {
 }
 
 function fitTree() {
-  requestAnimationFrame(() => zoomGraph(treeSvg, "fit"));
+  // A short list is not blown up to fill the panel.
+  const maxScale = state.model?.kind === "list" ? 1.4 : 8;
+  requestAnimationFrame(() => zoomGraph(treeSvg, "fit", maxScale));
 }
 
 let viewFrame = 0;
@@ -1799,7 +1803,12 @@ function pruneSuggestions(model) {
 
 function showModel(model) {
   pruneSuggestions(model);
+  const wasList = state.model?.kind === "list";
   state.model = model;
+  if (model.kind !== "list") state.templateModel = model;
+  // A list has no template, so its tree starts turned once, as after one press of Rotate tree.
+  if (model.kind === "list" && !wasList) setTreeDirection(nextTreeDirection("bottom"));
+  else if (model.kind !== "list" && wasList) setTreeDirection("bottom");
   state.activeIds = new Set();
   state.extraCodes = new Map();
   state.muted = new Map();
@@ -1871,6 +1880,7 @@ async function loadFromDialog() {
     templateMessage("Looking up SNOMED CT concepts…", false);
     const graphError = await showModel(model);
     if (graphError) throw graphError;
+    state.userTemplate = true;
     if (urlField) urlField.value = "";
     if (fileField) fileField.value = "";
     const fileName = document.querySelector("#templateFileName");
@@ -2034,7 +2044,7 @@ async function applyMapRows(rows) {
   const result = attachSnapMap(state.model.tree, rows);
   if (!result.attached.length) {
     restoreSuggestions(state.model.tree, previous);
-    throw new Error("None of the source paths are in the current template.");
+    throw Object.assign(new Error("None of the source paths are in the current template."), { code: "no-match" });
   }
   state.model.suggestions = result;
   state.mapReviews = new Map();
@@ -2057,6 +2067,40 @@ async function applyMapRows(rows) {
   fitTree();
   if (failed) throw failed;
   return { ...result, skipped: skipped.length };
+}
+
+// Shows a map with no matching template as its own tree (see README: "A list without a template").
+async function applyListRows(rows) {
+  const unseen = [...new Set(rows.map((row) => row.code).filter((code) => !cachedConcept(code)))];
+  if (unseen.length) await closureToRoot(unseen);
+  const skipped = rows.filter((row) => !conceptIsPlaceable(row.code));
+  rows = rows.filter((row) => conceptIsPlaceable(row.code));
+  if (!rows.length) throw new Error(skipped.length ? "Every target code is inactive or missing from the terminology server." : "The file has no Snap2SNOMED rows.");
+  const model = buildListModel(rows);
+  const sources = new Set(rows.map((row) => row.sourceCode)).size;
+  model.templateId = `Mapping suggestion list (${sources} ${sources === 1 ? "source" : "sources"})`;
+  const failed = await showModel(model);
+  if (failed) throw failed;
+  return { attached: model.suggestions.attached, missing: [], skipped: skipped.length, mode: "list" };
+}
+
+// One entry for every incoming map. A list is shown as its own tree when
+//   - the caller asks for it (listOnly), or
+//   - no template was supplied (no working ?template=, no Load template) and no source_code is an openEHR path, or
+//   - no template was supplied and none of the openEHR paths is in the default template.
+// Otherwise the map is matched against the template as before.
+async function applyIncomingMap(rows, { listOnly = false } = {}) {
+  const templateGiven = state.userTemplate;
+  if (listOnly || (!templateGiven && !rows.some((row) => isOpenEhrPath(row.sourceCode)))) {
+    return applyListRows(rows);
+  }
+  if (state.model?.kind === "list" && state.templateModel) await showModel(state.templateModel);
+  try {
+    return { ...(await applyMapRows(rows)), mode: "template" };
+  } catch (error) {
+    if (error?.code === "no-match" && !templateGiven) return applyListRows(rows);
+    throw error;
+  }
 }
 
 function mapMessage(text, failed) {
@@ -2096,7 +2140,7 @@ async function loadMapFromDialog() {
       text = await response.text();
     }
     mapMessage("Matching paths and looking up SNOMED CT…", false);
-    const result = await applyMapRows(parseSnapMap(text));
+    const result = await applyIncomingMap(parseSnapMap(text));
     if (fileField) fileField.value = "";
     const fileName = document.querySelector("#mapFileName");
     if (fileName) fileName.textContent = "Choose a file";
@@ -2150,10 +2194,18 @@ function rotateTreeLabel(direction) {
   return `Rotate tree. Root is at the ${where}.`;
 }
 
+function nextTreeDirection(direction) {
+  const at = TREE_DIRECTIONS.indexOf(direction);
+  return TREE_DIRECTIONS[(at + 1) % TREE_DIRECTIONS.length];
+}
+
+function setTreeDirection(direction) {
+  state.treeDirection = direction;
+  document.querySelector("#treeSide")?.setAttribute("aria-label", rotateTreeLabel(direction));
+}
+
 document.querySelector("#treeSide")?.addEventListener("click", () => {
-  const at = TREE_DIRECTIONS.indexOf(state.treeDirection);
-  state.treeDirection = TREE_DIRECTIONS[(at + 1) % TREE_DIRECTIONS.length];
-  document.querySelector("#treeSide")?.setAttribute("aria-label", rotateTreeLabel(state.treeDirection));
+  setTreeDirection(nextTreeDirection(state.treeDirection));
   renderTree();
   fitTree();
 });
@@ -2201,18 +2253,19 @@ async function fetchMapText(value) {
 }
 
 // Parses Snap2SNOMED text and applies it like the Load mapping suggestions dialog.
-async function applyMapText(text) {
+async function applyMapText(text, options = {}) {
   const rows = parseSnapMap(text);
   if (!rows.length) {
     throw new Error("Not a valid Snap2SNOMED map. Expected a CSV or TSV with the columns source_code, source_display, target_code, target_display and relationship_type.");
   }
-  return applyMapRows(rows);
+  return applyIncomingMap(rows, options);
 }
 
 function mapNotes(result) {
   const notes = [];
   if (result.skipped) notes.push(`Left out ${result.skipped} inactive or unknown codes.`);
   if (result.missing.length) notes.push(`Not in this template: ${result.missing.join(", ")}`);
+  if (result.mode === "list") notes.unshift("Shown as a list, because the data came without a matching template.");
   return notes;
 }
 
@@ -2259,7 +2312,7 @@ window.addEventListener("message", (event) => {
     try {
       handoffMessage("Loading mapping suggestions…", false);
       const text = typeof data.csv === "string" ? data.csv : await fetchMapText(data.url);
-      const result = await applyMapText(text);
+      const result = await applyMapText(text, { listOnly: data.listOnly === true });
       const notes = mapNotes(result);
       handoffMessage(notes.length ? `Loaded ${result.attached.length} paths. ${notes.join(" ")}` : "", false);
       reply(event, withId({
@@ -2267,6 +2320,7 @@ window.addEventListener("message", (event) => {
         attached: result.attached.length,
         skipped: result.skipped,
         missing: result.missing,
+        mode: result.mode,
       }));
     } catch (error) {
       handoffMessage(describeError(error), true);
@@ -2300,6 +2354,7 @@ async function startFromUrl() {
         const model = await loadTemplateFromUrl(httpUrl(templateParam));
         const graphError = await showModel(model);
         if (graphError) throw graphError;
+        state.userTemplate = true;
       } catch (error) {
         templateFailed = true;
         handoffMessage(`The template from ?template= could not be loaded: ${describeError(error)}`, true);
@@ -2321,7 +2376,8 @@ async function startFromUrl() {
   await enqueueHandoff(async () => {
     try {
       handoffMessage("Loading mapping suggestions from ?map= …", false);
-      const result = await applyMapText(await fetchMapText(mapParam));
+      const listOnly = params.get("list") === "1" || params.get("mode") === "list";
+      const result = await applyMapText(await fetchMapText(mapParam), { listOnly });
       const notes = mapNotes(result);
       handoffMessage(notes.length ? `Loaded ${result.attached.length} paths. ${notes.join(" ")}` : "", false);
     } catch (error) {

@@ -181,3 +181,89 @@ export function attachSnapMap(root, rows) {
   }
   return { attached, missing };
 }
+
+const OPENEHR_PATH = /^openEHR-[A-Za-z]+-[A-Z_]+\.[\w-]+\.v\d+/;
+
+// True when a source_code starts with an openEHR archetype id.
+export function isOpenEhrPath(code) {
+  return OPENEHR_PATH.test(String(code || "").trim());
+}
+
+function hasSlashHierarchy(code) {
+  return code.includes("/") && !code.includes("://");
+}
+
+// Builds a small tree from a map when no template is available. Source codes
+// with slashes become a hierarchy (openEHR-EHR-CLUSTER.x.v1 > items[at0001] > …);
+// other source codes sit directly under one root. Suggestions hang on the node
+// of their source code, so they can be reviewed like template suggestions.
+export function buildListModel(rows, title = "Mapping suggestion list") {
+  const root = {
+    id: "list:root",
+    name: title,
+    rmType: "LIST",
+    nodeId: null,
+    archetypeId: null,
+    isArchetypeRoot: false,
+    path: "list:root",
+    renamedByTemplate: false,
+    children: [],
+    valueCodes: [],
+    bindings: [],
+    valueBindings: [],
+    scopeBindings: [],
+    suggestions: null,
+  };
+  const make = (id, name, rmType) => ({ ...root, id, path: id, name, rmType, children: [], valueCodes: [], bindings: [], valueBindings: [], scopeBindings: [], suggestions: null });
+  const groups = new Map();
+  for (const row of rows || []) {
+    const list = groups.get(row.sourceCode) || [];
+    list.push(row);
+    groups.set(row.sourceCode, list);
+  }
+  const byId = new Map([[root.id, root]]);
+  const attached = [];
+  for (const [sourceCode, list] of groups) {
+    const display = list.find((row) => row.sourceDisplay)?.sourceDisplay || "";
+    const steps = hasSlashHierarchy(sourceCode) ? sourceCode.split("/").filter(Boolean) : [sourceCode];
+    let parent = root;
+    steps.forEach((step, index) => {
+      const id = `list:${steps.slice(0, index + 1).join("/")}`;
+      const last = index === steps.length - 1;
+      let node = byId.get(id);
+      if (!node) {
+        node = make(id, last && display ? display : step, last ? "ITEM" : "GROUP");
+        byId.set(id, node);
+        parent.children.push(node);
+      } else if (last && display) {
+        node.name = display;
+      }
+      parent = node;
+    });
+    parent.suggestions = (parent.suggestions || []).concat(list.map((row) => ({
+      code: row.code,
+      display: row.display,
+      relationship: row.relationship,
+      reason: relationshipText(row.relationship),
+      sourceCode: row.sourceCode,
+      sourceDisplay: row.sourceDisplay,
+    })));
+    parent.suggestionSetId = sourceCode;
+    if (!attached.includes(parent)) attached.push(parent);
+  }
+  let nodes = 0;
+  (function tally(node) { nodes += 1; node.children.forEach(tally); })(root);
+  return {
+    kind: "list",
+    templateId: title,
+    language: "en",
+    warnings: [],
+    tree: root,
+    comparison: { rows: [] },
+    archetypeReports: [],
+    suggestions: { attached, missing: [] },
+    counts: { nodes, boundNodes: 0, enrichedNodes: 0 },
+    optBindingArchetypes: 0,
+    archetypeBindingArchetypes: 0,
+  };
+}

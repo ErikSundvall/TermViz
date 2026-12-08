@@ -15,6 +15,24 @@ const ONE_ROW = [
   "",
 ].join("\n");
 
+const HEADER = "source_code,source_display,target_code,target_display,relationship_type";
+// A plain list: local codes, no information model.
+const LIST_FLAT = [HEADER,
+  "LAB-123,Systolic blood pressure,271649006,Systolic blood pressure (observable entity),TARGET_EQUIVALENT",
+  "LAB-124,Diastolic blood pressure,271650006,Diastolic blood pressure (observable entity),TARGET_EQUIVALENT",
+  "LAB-124,Diastolic blood pressure,364090009,Blood pressure (observable entity),TARGET_BROADER",
+  ""].join("\n");
+// A list with a slash hierarchy that is not openEHR.
+const LIST_HIER = [HEADER,
+  "Vitals/Blood pressure/Systolic,Systolic,271649006,Systolic blood pressure (observable entity),TARGET_EQUIVALENT",
+  "Vitals/Blood pressure/Diastolic,Diastolic,271650006,Diastolic blood pressure (observable entity),TARGET_EQUIVALENT",
+  "Vitals/Body temperature,Body temperature,386725007,Body temperature (observable entity),TARGET_EQUIVALENT",
+  ""].join("\n");
+// openEHR paths, but not in the default IPS template.
+const NO_MATCH = [HEADER,
+  "openEHR-EHR-OBSERVATION.not_in_ips.v1/data[at0001]/events[at0002]/data[at0003]/items[at0004],Pulse,78564009,Pulse rate (observable entity),TARGET_EQUIVALENT",
+  ""].join("\n");
+
 // Other origins: 45002 allows CORS and hosts the map, the host page and the iframe host; 45003 does not allow CORS.
 function serve(port, cors) {
   return new Promise((resolve) => {
@@ -22,6 +40,9 @@ function serve(port, cors) {
       const headers = { "content-type": "text/plain" };
       if (cors) headers["access-control-allow-origin"] = "*";
       if (req.url.startsWith("/one.csv")) { res.writeHead(200, headers); res.end(ONE_ROW); return; }
+      if (req.url.startsWith("/list.csv")) { res.writeHead(200, headers); res.end(LIST_FLAT); return; }
+      if (req.url.startsWith("/hier.csv")) { res.writeHead(200, headers); res.end(LIST_HIER); return; }
+      if (req.url.startsWith("/nomatch.csv")) { res.writeHead(200, headers); res.end(NO_MATCH); return; }
       if (req.url.startsWith("/bad.csv")) { res.writeHead(200, headers); res.end("<html>not a map</html>"); return; }
       if (req.url.startsWith("/host.html")) { res.writeHead(200, { "content-type": "text/html" }); res.end("<!doctype html><title>host</title>"); return; }
       res.writeHead(404, headers); res.end("nope");
@@ -61,6 +82,10 @@ try {
     await settle(page);
     const n = await suggestionCount(page);
     check("baseline: default map loads", n > 1, `suggestions=${n}`);
+    const href = await page.locator("#handoffDocs").getAttribute("href").catch(() => null);
+    check("header link to the developer guide", /mapper-handoff\.md$/.test(href || "") && /Connecting from another application/.test(await page.locator("#handoffDocs").innerText()), href);
+    const doc = await page.evaluate(async (h) => (await fetch(h)).ok, href);
+    check("developer guide is served", doc === true);
     await page.close();
   }
 
@@ -121,6 +146,74 @@ try {
     await page.close();
   }
 
+  // 1f. List-only input: no template, no openEHR paths
+  const treeInfo = (page) => page.evaluate(() => ({
+    label: document.querySelector("#treeSide")?.getAttribute("aria-label") || "",
+    template: document.querySelector("#templateNow")?.textContent || "",
+    tree: document.querySelector("#treeSvg")?.textContent || "",
+    graph: document.querySelector("#snomedPane")?.textContent || "",
+    nodes: document.querySelectorAll("#treeSvg .tpl-node").length,
+    guesses: document.querySelectorAll("article.guess").length,
+  }));
+  const listReady = (page) => page.waitForFunction(() => /Mapping suggestion list/.test(document.querySelector("#templateNow")?.textContent || "") && document.querySelectorAll("article.guess").length > 0, null, { timeout: 45000 }).catch(() => {});
+  {
+    const { page, errors } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent("http://localhost:45002/list.csv")}`);
+    await listReady(page);
+    const info = await treeInfo(page);
+    check("list via ?map=: template bar names the list", /Mapping suggestion list \(2 sources\)/.test(info.template), info.template);
+    check("list via ?map=: lower tree shows the sources", /Systolic blood pressure/.test(info.tree) && /Diastolic blood pressure/.test(info.tree) && info.nodes === 3, `nodes=${info.nodes}`);
+    check("list via ?map=: starts rotated once (root at the left)", /Root is at the left/.test(info.label), info.label);
+    check("list via ?map=: SNOMED graph shows the targets", /Systolic blood pressure/.test(info.graph) && /Blood pressure/.test(info.graph));
+    check("list via ?map=: review rows for each suggestion", info.guesses === 3, `guesses=${info.guesses}`);
+    // review still works: Dismiss one suggestion
+    await page.locator("article.guess").first().getByText("Dismiss", { exact: true }).click();
+    await page.waitForTimeout(300);
+    check("list via ?map=: Dismiss works on a list item", (await page.locator("article.guess.is-dismissed").count()) >= 1);
+    await page.locator("#treeSide").click();
+    check("list: Rotate tree still works afterwards (left -> top)", /Root is at the top/.test((await treeInfo(page)).label));
+    check("list: no page errors", errors.length === 0, errors.join("|"));
+    if (SHOT) await page.screenshot({ path: SHOT.replace(/[^/]+$/, "list-tree.png"), clip: undefined }).catch(() => {});
+    await page.close();
+  }
+  {
+    // screenshot with the initial orientation
+    const { page } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent("http://localhost:45002/hier.csv")}`);
+    await listReady(page);
+    const info = await treeInfo(page);
+    check("hierarchical list: slash hierarchy becomes the tree", info.nodes === 6 && /Blood pressure/.test(info.tree) && /Vitals/.test(info.tree) && /Root is at the left/.test(info.label), `nodes=${info.nodes} ${info.label}`);
+    if (SHOT) await page.screenshot({ path: SHOT.replace(/[^/]+$/, "list-tree.png") });
+    await page.close();
+  }
+  {
+    const { page } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent("http://localhost:45002/nomatch.csv")}`);
+    await listReady(page);
+    const info = await treeInfo(page);
+    check("openEHR paths that match nothing in IPS: shown as a list", /Mapping suggestion list/.test(info.template) && /Root is at the left/.test(info.label), `${info.template} / ${info.label}`);
+    await page.close();
+  }
+  {
+    const { page } = await open(`${APP}/termviz-mapper-test.html?list=1&map=${encodeURIComponent("http://localhost:45002/one.csv")}`);
+    await listReady(page);
+    const info = await treeInfo(page);
+    check("?list=1 forces a list even for an IPS path", /Mapping suggestion list/.test(info.template) && /Root is at the left/.test(info.label), info.template);
+    await page.close();
+  }
+  {
+    const url = `${APP}/termviz-mapper-test.html?template=${encodeURIComponent("/models/International_Patient_Summary.opt")}&map=${encodeURIComponent("http://localhost:45002/list.csv")}`;
+    const { page } = await open(url);
+    await page.waitForFunction(() => /could not be loaded/.test(document.querySelector("#handoff")?.textContent || ""), null, { timeout: 45000 }).catch(() => {});
+    const msg = await page.locator("#handoff").innerText().catch(() => "");
+    const info = await treeInfo(page);
+    check("template supplied + non-matching list: error, not a list", /None of the source paths/.test(msg) && /International/.test(info.template) && /Root is at the bottom/.test(info.label), `"${msg}" ${info.label}`);
+    await page.close();
+  }
+  {
+    const { page } = await open(`${APP}/termviz-mapper-test.html`);
+    await settle(page);
+    check("template mode starts with the default orientation (root at the bottom)", /Root is at the bottom/.test((await treeInfo(page)).label));
+    await page.close();
+  }
+
   // 2. postMessage from a host page on another origin (popup-like: page opened in an iframe)
   {
     const host = await browser.newPage();
@@ -172,6 +265,32 @@ try {
     await send({ type: "termviz:load-map", url: "file:///etc/passwd" });
     await wait("termviz:map-error", from);
     check("postMessage non-http url -> map-error reply", /Only http/.test((await last("termviz:map-error")).data.message));
+
+    from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "termviz:load-map", csv: LIST_FLAT });
+    await wait("termviz:map-loaded", from);
+    const listReply = (await last("termviz:map-loaded")).data;
+    const listInfo = await inner.evaluate(() => ({
+      label: document.querySelector("#treeSide")?.getAttribute("aria-label") || "",
+      template: document.querySelector("#templateNow")?.textContent || "",
+      nodes: document.querySelectorAll("#treeSvg .tpl-node").length,
+    }));
+    check("postMessage list csv -> shown as list, rotated once", listReply.mode === "list" && listReply.attached === 2 && /Mapping suggestion list/.test(listInfo.template) && /Root is at the left/.test(listInfo.label) && listInfo.nodes === 3, JSON.stringify({ listReply, listInfo }));
+
+    from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "termviz:load-map", csv: ONE_ROW });
+    await wait("termviz:map-loaded", from);
+    const backInfo = await inner.evaluate(() => ({
+      label: document.querySelector("#treeSide")?.getAttribute("aria-label") || "",
+      template: document.querySelector("#templateNow")?.textContent || "",
+    }));
+    check("postMessage IPS-path map after a list -> back to the template, default orientation", (await last("termviz:map-loaded")).data.mode === "template" && /International/.test(backInfo.template) && /Root is at the bottom/.test(backInfo.label), JSON.stringify(backInfo));
+
+    from = await host.evaluate(() => window.inbox.length);
+    await send({ type: "termviz:load-map", csv: ONE_ROW, listOnly: true });
+    await wait("termviz:map-loaded", from);
+    const forced = (await last("termviz:map-loaded")).data;
+    check("postMessage listOnly:true forces a list", forced.mode === "list", JSON.stringify(forced));
 
     from = await host.evaluate(() => window.inbox.length);
     await send({ type: "something-else", csv: ONE_ROW });
