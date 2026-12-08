@@ -82,6 +82,8 @@ try {
     await settle(page);
     const n = await suggestionCount(page);
     check("baseline: default map loads", n > 1, `suggestions=${n}`);
+    const baseTpl = await page.locator("#templateNow").innerText().catch(() => "");
+    check("baseline: page without query shows IPS (not a list)", /International/.test(baseTpl) && !/Mapping suggestion list/.test(baseTpl), baseTpl);
     const href = await page.locator("#handoffDocs").getAttribute("href").catch(() => null);
     check("header link to the developer guide", /mapper-handoff\.md$/.test(href || "") && /Connecting from another application/.test(await page.locator("#handoffDocs").innerText()), href);
     const doc = await page.evaluate(async (h) => (await fetch(h)).ok, href);
@@ -89,16 +91,49 @@ try {
     await page.close();
   }
 
-  // 1. ?map= with the bundled map (same origin, relative path)
+  // 1. ?map= with the bundled map (same origin, relative path), no template: Erik's case.
+  // The codes are IPS openEHR paths, yet without ?template= the map is shown as a list, rotated once.
   {
     const { page, errors } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent("/maps/ips-snap2snomed.csv")}`);
     await settle(page);
     await page.waitForFunction(() => !document.querySelector("#handoff")?.textContent.includes("Loading"), null, { timeout: 30000 });
+    await page.waitForFunction(() => /Mapping suggestion list/.test(document.querySelector("#templateNow")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
     const n = await suggestionCount(page);
     const msg = await page.locator("#handoff").innerText().catch(() => "");
-    check("?map= bundled ips-snap2snomed.csv", n > 1 && !/could not/.test(msg), `suggestions=${n} note="${msg}"`);
+    const tpl = await page.locator("#templateNow").innerText().catch(() => "");
+    const label = (await page.locator("#treeSide").getAttribute("aria-label")) || "";
+    check("?map= bundled ips-snap2snomed.csv, no template: loads", n > 1 && !/could not/.test(msg), `suggestions=${n} note="${msg}"`);
+    check("?map= bundled ips-snap2snomed.csv, no template: shown as 'Mapping suggestion list'", /Mapping suggestion list/.test(tpl) && !/International/.test(tpl), tpl);
+    check("?map= bundled ips-snap2snomed.csv, no template: root at the left", /Root is at the left/.test(label), label);
     check("?map= no page errors", errors.length === 0, errors.join("|"));
     if (SHOT) await page.screenshot({ path: SHOT });
+    await page.close();
+  }
+
+  // 1a. ?template= (IPS) + the same CSV still matches the template
+  {
+    const url = `${APP}/termviz-mapper-test.html?template=${encodeURIComponent("/models/International_Patient_Summary.opt")}&map=${encodeURIComponent("/maps/ips-snap2snomed.csv")}`;
+    const { page, errors } = await open(url);
+    await settle(page);
+    await page.waitForFunction(() => !document.querySelector("#handoff")?.textContent.includes("Loading"), null, { timeout: 30000 });
+    const n = await suggestionCount(page);
+    const tpl = await page.locator("#templateNow").innerText().catch(() => "");
+    const label = (await page.locator("#treeSide").getAttribute("aria-label")) || "";
+    check("?template= + bundled ips CSV: still shows IPS", n > 1 && /International/.test(tpl) && /Root is at the bottom/.test(label) && errors.length === 0, `suggestions=${n} ${tpl} / ${label}`);
+    await page.close();
+  }
+
+  // 1a2. Manual "Load mapping suggestions" on the normally opened page attaches to IPS (no list)
+  {
+    const { page, errors } = await open(`${APP}/termviz-mapper-test.html`);
+    await settle(page);
+    await page.locator("#loadMap").click();
+    await page.locator("#mapUrl").fill(`${APP}/maps/ips-snap2snomed.csv`);
+    await page.locator("#mapGo").click();
+    await page.waitForFunction(() => !document.querySelector("#mapDialog")?.open, null, { timeout: 45000 }).catch(() => {});
+    const tpl = await page.locator("#templateNow").innerText().catch(() => "");
+    const label = (await page.locator("#treeSide").getAttribute("aria-label")) || "";
+    check("manual Load mapping suggestions on default IPS: stays on IPS", /International/.test(tpl) && /Root is at the bottom/.test(label) && errors.length === 0, `${tpl} / ${label}`);
     await page.close();
   }
 
@@ -240,7 +275,7 @@ try {
     await send({ type: "termviz:load-map", csv: ONE_ROW, id: 7 });
     await wait("termviz:map-loaded", from);
     const loaded = (await last("termviz:map-loaded")).data;
-    check("postMessage csv -> map-loaded reply", loaded.attached === 1 && Array.isArray(loaded.missing) && typeof loaded.skipped === "number" && loaded.id === 7, JSON.stringify(loaded));
+    check("postMessage csv -> map-loaded reply", loaded.attached === 1 && loaded.mode === "list" && Array.isArray(loaded.missing) && typeof loaded.skipped === "number" && loaded.id === 7, JSON.stringify(loaded));
     const inner = host.frames().find((f) => f.url().includes("termviz-mapper-test"));
     const n = await inner.evaluate(() => Number(/(\d+)\s*mapping suggestion/.exec(document.querySelector("#stats").textContent)?.[1]));
     check("postMessage csv applied in the page", n === 1, `suggestions=${n}`);
@@ -284,7 +319,7 @@ try {
       label: document.querySelector("#treeSide")?.getAttribute("aria-label") || "",
       template: document.querySelector("#templateNow")?.textContent || "",
     }));
-    check("postMessage IPS-path map after a list -> back to the template, default orientation", (await last("termviz:map-loaded")).data.mode === "template" && /International/.test(backInfo.template) && /Root is at the bottom/.test(backInfo.label), JSON.stringify(backInfo));
+    check("postMessage IPS-path map, no template -> shown as a list, rotated once", (await last("termviz:map-loaded")).data.mode === "list" && /Mapping suggestion list/.test(backInfo.template) && /Root is at the left/.test(backInfo.label), JSON.stringify(backInfo));
 
     from = await host.evaluate(() => window.inbox.length);
     await send({ type: "termviz:load-map", csv: ONE_ROW, listOnly: true });
@@ -298,6 +333,29 @@ try {
     await wait("termviz:map-loaded", from);
     const after = await host.evaluate((f) => window.inbox.slice(f).map((m) => m.data?.type), from);
     check("unknown message type ignored (no reply)", after.length === 1 && after[0] === "termviz:map-loaded", JSON.stringify(after));
+    await host.close();
+  }
+
+  // 2b. postMessage into a page opened with ?template=: matched against that template
+  {
+    const host = await browser.newPage();
+    await host.goto("http://localhost:45002/host.html");
+    await host.evaluate((app) => {
+      window.inbox = [];
+      window.addEventListener("message", (e) => window.inbox.push({ origin: e.origin, data: e.data }));
+      const frame = document.createElement("iframe");
+      frame.id = "tv";
+      frame.style.cssText = "width:1400px;height:800px";
+      frame.src = `${app}/termviz-mapper-test.html?template=${encodeURIComponent("/models/International_Patient_Summary.opt")}`;
+      document.body.append(frame);
+    }, APP);
+    await host.waitForFunction(() => window.inbox.some((m) => m.data?.type === "termviz:ready"), null, { timeout: 45000 });
+    await host.evaluate((csv) => document.querySelector("#tv").contentWindow.postMessage({ type: "termviz:load-map", csv }, "*"), ONE_ROW);
+    await host.waitForFunction(() => window.inbox.some((m) => m.data?.type === "termviz:map-loaded"), null, { timeout: 60000 });
+    const reply = await host.evaluate(() => window.inbox.find((m) => m.data?.type === "termviz:map-loaded").data);
+    const inner = host.frames().find((f) => f.url().includes("termviz-mapper-test"));
+    const tpl = await inner.evaluate(() => document.querySelector("#templateNow")?.textContent || "");
+    check("postMessage into a page opened with ?template= -> template mode, IPS", reply.mode === "template" && /International/.test(tpl), JSON.stringify({ reply, tpl }));
     await host.close();
   }
 

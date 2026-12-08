@@ -83,14 +83,17 @@ For an iframe, use `iframe.contentWindow` in place of `bench`.
 
 Your data may be just a list of suggestions, with no template. The bench then shows the list itself in the lower panel, as a tree, and the SNOMED CT graph above still shows the suggested concepts. The review controls (OK, Dismiss, relationship) work on the list items.
 
-A map is shown as a list when any of these holds:
+A map handed over by your application (`?map=` or a `termviz:load-map` message) is shown as a list when any of these holds:
 
-1. the caller asks for it: `?list=1`, `?mode=list` or `listOnly: true`;
-2. no template was supplied (no working `?template=`, and none loaded with **Load template**) and none of the `source_code` values is an openEHR path;
-3. no template was supplied, the `source_code` values are openEHR paths, but none of them is in the default International Patient Summary template. The rows are shown as a list and are not dropped.
+1. no template was supplied: no working `?template=`, and none loaded with **Load template**. This is the case even when every `source_code` is an openEHR path that exists in the default International Patient Summary template, so opening `termviz-mapper-test.html?map=<url>` shows the list, not IPS;
+2. the caller asks for it: `?list=1`, `?mode=list` or `listOnly: true`, also when a template was supplied.
+
+To match the map against a template, supply the template too: `?template=<url>&map=<url>`, or load the template with **Load template** first. If `?template=` cannot be loaded, the page falls back to the default template and does not load the map. A page opened without any query parameters still shows the default International Patient Summary template with its sample suggestions.
+
+The **Load mapping suggestions** dialog on the page is different: it attaches the map to the template currently shown, which may be the default IPS. It switches to a list only when the codes do not fit the template shown and no template was chosen explicitly.
 
 If you supplied a template and the map does not match it, the page reports an error instead.
 
 The tree is built from the `source_code` values. A slash-separated code such as `Vitals/Blood pressure/Systolic` gives a hierarchy. Any other code, such as `LAB-123`, is one item directly under the root. The label is `source_display` when there is one. The suggested concepts are listed under each item in the side list and drawn in the SNOMED CT graph. The tree starts turned once, as if **Rotate tree** had been pressed once (root at the left), and **Rotate tree** still works.
 
-Loading a map that matches the template later brings the template back, in the default orientation.
+Loading a map with **Load mapping suggestions** that matches the template brings the template back, in the default orientation.
