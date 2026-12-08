@@ -116,7 +116,7 @@ export function graphZoom(svgSelection) {
   return zoom;
 }
 
-export function zoomGraph(svgSelection, mode) {
+export function zoomGraph(svgSelection, mode, maxScale = 8) {
   const svg = d3.select(svgSelection);
   const zoom = graphZoom(svgSelection);
   if (!zoom) return;
@@ -146,7 +146,7 @@ export function zoomGraph(svgSelection, mode) {
   const height = host.clientHeight || host.viewBox?.baseVal?.height || 0;
   if (!bounds.width || !bounds.height || !width || !height) return;
   const pad = 28;
-  const k = Math.max(0.2, Math.min(8, Math.min((width - pad * 2) / bounds.width, (height - pad * 2) / bounds.height)));
+  const k = Math.max(0.2, Math.min(maxScale, Math.min((width - pad * 2) / bounds.width, (height - pad * 2) / bounds.height)));
   const tx = (width - bounds.width * k) / 2 - bounds.x * k;
   const ty = (height - bounds.height * k) / 2 - bounds.y * k;
   play(280, (selection) => selection.call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(k)));
