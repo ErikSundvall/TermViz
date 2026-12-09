@@ -560,6 +560,167 @@ try {
     );
     await page.close();
   }
+
+  // 7. Draggable sidebar width handle and middle ellipsis on long expression names
+  {
+    const EDD_MAP = [
+      HEADER,
+      "EDD-US,Beräknad förlossning enligt ultraljud,738070007,förlossningsdatum beräknat genom prenatal ultraljudsundersökning,TARGET_INEXACT",
+      "EDD-US,Beräknad förlossning enligt ultraljud,161714006,beräknat förlossningsdatum,TARGET_INEXACT",
+      "EDD-US,Beräknad förlossning enligt ultraljud,289206005,beräknat förlossningsdatum efter senaste menstruation,TARGET_INEXACT",
+      "",
+    ].join("\n");
+
+    const host = await browser.newPage();
+    await host.goto("http://localhost:45002/host.html");
+    const [popup] = await Promise.all([
+      host.waitForEvent("popup"),
+      host.evaluate((app) => {
+        window.inbox = [];
+        window.addEventListener("message", (e) => window.inbox.push({ origin: e.origin, data: e.data }));
+        window._tvPopup = window.open(`${app}/termviz-mapper-test.html`);
+      }, APP),
+    ]);
+    await popup.setViewportSize({ width: 1200, height: 800 });
+    await host.waitForFunction(() => window.inbox.some((m) => m.data?.type === "termviz:ready"), null, { timeout: 45000 });
+
+    const from = await host.evaluate(() => window.inbox.length);
+    await host.evaluate((csv) => window._tvPopup.postMessage({ type: "termviz:load-map", csv, listOnly: true }, "*"), EDD_MAP);
+    await host.waitForFunction((f) => window.inbox.slice(f).some((m) => m.data?.type === "termviz:map-loaded"), from, { timeout: 45000 });
+
+    await popup.waitForFunction(() => {
+      const terms = [...document.querySelectorAll('#detail a.term[data-mid-fitted="1"]')];
+      if (terms.length !== 3) return false;
+      const fulls = terms.map((el) => el.dataset.fullText || "");
+      return fulls.some((t) => /ultraljud/i.test(t)) && fulls.some((t) => /menstruation/i.test(t));
+    }, null, { timeout: 60000 });
+    await popup.waitForTimeout(250);
+
+    if (SHOT) {
+      await popup.screenshot({ path: SHOT });
+    }
+
+    const initialInfo = await popup.evaluate(() => {
+      const splitter = document.querySelector("#shelfSplitter");
+      const grip = document.querySelector(".shelf-splitter-grip");
+      const shelf = document.querySelector("#detailShelf");
+      const terms = [...document.querySelectorAll("#detail a.term")].map((el) => ({
+        text: el.textContent || "",
+        full: el.dataset.fullText || "",
+        title: el.getAttribute("title") || "",
+        truncated: el.dataset.midTruncated === "1",
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+        code: el.closest(".guess")?.dataset.code || "",
+      }));
+      const sBox = splitter?.getBoundingClientRect();
+      const gBox = grip?.getBoundingClientRect();
+      return {
+        splitterVisible: Boolean(sBox && sBox.width > 0 && sBox.height > 100),
+        gripVisible: Boolean(gBox && gBox.width >= 10 && gBox.height >= 30),
+        splitterCenterX: sBox ? sBox.left + sBox.width / 2 : 0,
+        splitterCenterY: sBox ? sBox.top + sBox.height / 2 : 0,
+        shelfWidth: Math.round(shelf?.getBoundingClientRect().width || 0),
+        terms,
+      };
+    });
+
+    const truncatedRows = initialInfo.terms.filter((t) => t.truncated);
+    const middleEllipsisOk =
+      truncatedRows.length >= 2 &&
+      new Set(initialInfo.terms.map((t) => t.text)).size === 3 &&
+      truncatedRows.every((t) => {
+        const idx = t.text.indexOf("…");
+        return (
+          idx > 2 &&
+          idx < t.text.length - 3 &&
+          t.text.startsWith(t.full.slice(0, 4)) &&
+          t.text.endsWith(t.full.slice(-4)) &&
+          t.scrollWidth <= t.clientWidth + 1 &&
+          t.title === t.full
+        );
+      });
+    check(
+      "middle ellipsis puts ellipsis in the middle and keeps similar terms distinct",
+      middleEllipsisOk,
+      JSON.stringify(initialInfo.terms.map((t) => ({ code: t.code, text: t.text, truncated: t.truncated }))),
+    );
+    check(
+      "vertical sidebar splitter handle is visible",
+      initialInfo.splitterVisible && initialInfo.gripVisible,
+      JSON.stringify({ shelfWidth: initialInfo.shelfWidth, splitterVisible: initialInfo.splitterVisible, gripVisible: initialInfo.gripVisible }),
+    );
+
+    await popup.mouse.move(initialInfo.splitterCenterX, initialInfo.splitterCenterY);
+    await popup.mouse.down();
+    await popup.mouse.move(initialInfo.splitterCenterX - 260, initialInfo.splitterCenterY, { steps: 10 });
+    await popup.mouse.up();
+
+    const widenedInfo = await popup.evaluate(() => {
+      const shelf = document.querySelector("#detailShelf");
+      const term289 = document.querySelector('.guess[data-code="289206005"] a.term');
+      return {
+        shelfWidth: Math.round(shelf?.getBoundingClientRect().width || 0),
+        stored: localStorage.getItem("termviz.mapper.shelfWidth.v1"),
+        term289Text: term289?.textContent || "",
+        term289Full: term289?.dataset.fullText || "",
+        term289Truncated: term289?.dataset.midTruncated === "1",
+      };
+    });
+    check(
+      "dragging sidebar splitter left widens sidebar, persists width, and untruncates long term",
+      widenedInfo.shelfWidth >= initialInfo.shelfWidth + 200 &&
+        Number(widenedInfo.stored) === widenedInfo.shelfWidth &&
+        !widenedInfo.term289Truncated &&
+        widenedInfo.term289Text === widenedInfo.term289Full &&
+        !widenedInfo.term289Text.includes("…"),
+      JSON.stringify({ w0: initialInfo.shelfWidth, ...widenedInfo }),
+    );
+
+    await popup.click("#shelfToggle");
+    await popup.waitForFunction(() => document.querySelector(".snomed-body")?.classList.contains("is-shelf-hidden"), null, { timeout: 5000 });
+    const hiddenSplitter = await popup.evaluate(() => {
+      const s = document.querySelector("#shelfSplitter");
+      const st = s ? getComputedStyle(s) : null;
+      return { opacity: st?.opacity, pointerEvents: st?.pointerEvents };
+    });
+    await popup.click("#shelfToggle");
+    await popup.waitForFunction(
+      (targetW) => {
+        const body = document.querySelector(".snomed-body");
+        const w = document.querySelector("#detailShelf")?.getBoundingClientRect().width || 0;
+        return body && !body.classList.contains("is-shelf-hidden") && Math.abs(w - targetW) <= 5;
+      },
+      widenedInfo.shelfWidth,
+      { timeout: 5000 },
+    );
+    const restoredWidth = await popup.evaluate(() => Math.round(document.querySelector("#detailShelf")?.getBoundingClientRect().width || 0));
+    check(
+      "collapsing and expanding sidebar hides splitter cleanly and preserves resized width",
+      hiddenSplitter.pointerEvents === "none" && hiddenSplitter.opacity === "0" && Math.abs(restoredWidth - widenedInfo.shelfWidth) <= 5,
+      JSON.stringify({ hiddenSplitter, restoredWidth, expected: widenedInfo.shelfWidth }),
+    );
+
+    const splitterBox2 = await popup.locator("#shelfSplitter").boundingBox();
+    await popup.mouse.dblclick(splitterBox2.x + splitterBox2.width / 2, splitterBox2.y + splitterBox2.height / 2);
+    await popup.waitForFunction(
+      (targetW) => Math.abs((document.querySelector("#detailShelf")?.getBoundingClientRect().width || 0) - targetW) <= 5,
+      initialInfo.shelfWidth,
+      { timeout: 5000 },
+    );
+    const resetInfo = await popup.evaluate(() => ({
+      shelfWidth: Math.round(document.querySelector("#detailShelf")?.getBoundingClientRect().width || 0),
+      stored: localStorage.getItem("termviz.mapper.shelfWidth.v1"),
+    }));
+    check(
+      "double-clicking sidebar splitter resets width and clears localStorage",
+      Math.abs(resetInfo.shelfWidth - initialInfo.shelfWidth) <= 5 && resetInfo.stored === null,
+      JSON.stringify({ w0: initialInfo.shelfWidth, ...resetInfo }),
+    );
+
+    await popup.close();
+    await host.close();
+  }
 } finally {
   await browser.close();
   cors.close();
