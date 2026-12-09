@@ -3,7 +3,8 @@ import { CATEGORY_HATCHES, NODE_COLORS, burstGraph, categoryPatternId, hatchInk,
 import { loadIpsModel, loadTemplateFromText, loadTemplateFromUrl } from "./ips-model.js";
 import { RELATIONSHIPS, attachSnapMap, buildListModel, isOpenEhrPath, parseSnapMap, relationshipText, serializeSnapMap } from "./snap2snomed.js";
 import { leastCommonParents } from "./lcp.js";
-import { cacheSize, cachedConcept, closureToRoot, conceptIsPlaceable, directChildren, lookupDescriptions, snomedBrowserUrl } from "./snomed.js";
+import { cacheSize, cachedConcept, closureToRoot, conceptIsPlaceable, directChildren, hasConceptForLang, lookupDescriptions, snomedBrowserUrl } from "./snomed.js";
+import { applyDomI18n, detectInitialLang, normalizeLang, persistLang, t, translateDescKind } from "./i18n.js";
 
 const snomedSvg = document.querySelector("#snomedSvg");
 const treeSvg = document.querySelector("#treeSvg");
@@ -18,6 +19,7 @@ const filterButtons = [...document.querySelectorAll("[data-filter]")];
 const linkOverlay = document.querySelector("#linkOverlay");
 
 const state = {
+  lang: detectInitialLang(),
   model: null,
   filter: "suggestions",
   query: "",
@@ -49,7 +51,17 @@ const state = {
   snomedLayout: "sugiyama",
   clustering: true,
   expandedClusters: new Set(),
+  viaPostMessage: false,
+  treeHidden: false,
+  captionBase: "",
+  lastHandoff: null,
 };
+
+function tr(key, params) {
+  return t(state.lang, key, params);
+}
+
+applyDomI18n(state.lang);
 
 function chip(text) {
   const span = document.createElement("span");
@@ -126,14 +138,14 @@ function narrowedTree(root) {
       root,
       isSuggestionNode,
       (node) => isBindingNode(node) && !isSuggestionNode(node),
-    ) || { ...root, children: [], open: true, name: "No matches" };
+    ) || { ...root, children: [], open: true, name: tr("noMatches") };
   }
   if (state.filter === "bindings") {
     return project(
       root,
       isBindingNode,
       (node) => isSuggestionNode(node) && !isBindingNode(node),
-    ) || { ...root, children: [], open: true, name: "No matches" };
+    ) || { ...root, children: [], open: true, name: tr("noMatches") };
   }
   return root;
 }
@@ -142,7 +154,7 @@ function displayTree() {
   const base = narrowedTree(state.model.tree);
   const query = state.query.trim().toLowerCase();
   if (!query) return base;
-  return project(base, (node) => nodeHay(node).includes(query)) || { ...base, children: [], open: true, name: "No matches" };
+  return project(base, (node) => nodeHay(node).includes(query)) || { ...base, children: [], open: true, name: tr("noMatches") };
 }
 
 function findNode(id) {
@@ -186,12 +198,12 @@ function blockStyle(node) {
 }
 
 function codeLink(code) {
-  const href = escapeHtml(snomedBrowserUrl(code));
+  const href = escapeHtml(snomedBrowserUrl(code, state.lang));
   return `<a class="code-link" href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(code)}</a>`;
 }
 
 function termLink(code, text) {
-  const href = escapeHtml(snomedBrowserUrl(code));
+  const href = escapeHtml(snomedBrowserUrl(code, state.lang));
   return `<a class="term" href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
 }
 
@@ -204,9 +216,9 @@ function escapeHtml(value) {
 }
 
 function termFor(code, fallback) {
-  const known = cachedConcept(code);
+  const known = cachedConcept(code, state.lang);
   if (known?.display && known.display !== String(code)) return known.display;
-  return fallback || "Unnamed concept";
+  return fallback || tr("unnamedConcept");
 }
 
 function mapKey(item) {
@@ -389,12 +401,18 @@ function relSvg(kind) {
 }
 
 function relationLabel(type) {
-  return String(type || "").replace("TARGET_", "").toLowerCase() || "relationship";
+  const suffix = String(type || "").replace("TARGET_", "").toLowerCase();
+  if (suffix === "equivalent" || suffix === "broader" || suffix === "narrower" || suffix === "inexact") {
+    return tr(`rel_${suffix}`);
+  }
+  return suffix || tr("rel_relationship");
 }
 
 function relationTitle(type) {
-  const known = RELATIONSHIPS[type] || { kind: "inexact", title: type || "Relationship", hint: "" };
-  return known.hint ? `${known.title} — ${known.hint}` : known.title;
+  const known = RELATIONSHIPS[type];
+  if (!known) return type || tr("rel_relationship");
+  const hint = tr(`relHint_${type}`);
+  return hint ? `${known.title} — ${hint}` : known.title;
 }
 
 function relationPicker(item, term) {
@@ -410,7 +428,7 @@ function relationPicker(item, term) {
   }).join("");
   const caret = `<svg class="rel-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.4 6 8l3.8-3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   return `<div class="rel-pick" data-source="${source}" data-code="${code}">
-    <button type="button" class="rel-face" aria-haspopup="listbox" aria-expanded="false" title="${escapeHtml(relationTitle(relation))}" aria-label="Relationship for ${escapeHtml(term)}, ${escapeHtml(label)}. Open the list to change it.">${relSvg(known.kind)}<span class="rel-name">${label}</span>${caret}</button>
+    <button type="button" class="rel-face" aria-haspopup="listbox" aria-expanded="false" title="${escapeHtml(relationTitle(relation))}" aria-label="${escapeHtml(tr("relAria", { term, label }))}">${relSvg(known.kind)}<span class="rel-name">${label}</span>${caret}</button>
     <ul class="rel-menu" role="listbox" hidden>${options}</ul>
   </div>`;
 }
@@ -423,13 +441,13 @@ function guessRow(node, item) {
   const code = escapeHtml(item.code);
   return `<article class="guess${on ? "" : " is-off"}${review ? ` is-${review}` : ""}" data-node-id="${escapeHtml(node.id)}" data-code="${code}" data-source="${source}" data-color="${escapeHtml(inkOf(colorFor(node.id)))}">
     <span class="guess-anchor" aria-hidden="true"></span>
-    ${switchHtml(`data-row="${code}" data-node="${escapeHtml(node.id)}" aria-label="Include ${escapeHtml(term)}"`, on ? "true" : "false")}
+    ${switchHtml(`data-row="${code}" data-node="${escapeHtml(node.id)}" aria-label="${escapeHtml(tr("includeTerm", { term }))}"`, on ? "true" : "false")}
     ${termLink(item.code, term)}
     ${codeLink(item.code)}
     ${relationPicker(item, term)}
     <div class="review">
-      <button type="button" data-review="accepted" data-source="${source}" data-code="${code}" aria-pressed="${review === "accepted" ? "true" : "false"}">OK</button>
-      <button type="button" data-review="dismissed" data-source="${source}" data-code="${code}" aria-pressed="${review === "dismissed" ? "true" : "false"}">Dismiss</button>
+      <button type="button" data-review="accepted" data-source="${source}" data-code="${code}" aria-pressed="${review === "accepted" ? "true" : "false"}">${escapeHtml(tr("reviewOk"))}</button>
+      <button type="button" data-review="dismissed" data-source="${source}" data-code="${code}" aria-pressed="${review === "dismissed" ? "true" : "false"}">${escapeHtml(tr("reviewDismiss"))}</button>
     </div>
   </article>`;
 }
@@ -440,9 +458,9 @@ function nodeBlock(node) {
   const grabbing = state.grabNodeId === node.id;
   return `<section class="side-block is-hatched" data-node-id="${escapeHtml(node.id)}" style="${escapeHtml(blockStyle(node))}">
     <header class="cat-head">
-      ${switchHtml(`data-cat="node" data-node="${escapeHtml(node.id)}" aria-label="Show ${escapeHtml(node.name)}"`, checked)}
+      ${switchHtml(`data-cat="node" data-node="${escapeHtml(node.id)}" aria-label="${escapeHtml(tr("showNode", { name: node.name }))}"`, checked)}
       <span class="cat-name">${escapeHtml(node.name)}</span>
-      <button type="button" class="text-button grab-button${grabbing ? " is-on" : ""}" data-grab="${escapeHtml(node.id)}" aria-pressed="${grabbing ? "true" : "false"}" title="Add the next concept you click in the graph to the top of ${escapeHtml(node.name)}">${grabbing ? "Click a concept" : "Add from graph"}</button>
+      <button type="button" class="text-button grab-button${grabbing ? " is-on" : ""}" data-grab="${escapeHtml(node.id)}" aria-pressed="${grabbing ? "true" : "false"}" title="${escapeHtml(tr("grabButtonTitle", { name: node.name }))}">${escapeHtml(grabbing ? tr("grabActive") : tr("grabIdle"))}</button>
     </header>
     ${rows}
   </section>`;
@@ -472,7 +490,7 @@ function bindRow(entry) {
   const where = entry.ancestors.concat(node.name).join(" / ");
   return `<article class="bind-row${on ? "" : " is-off"}" data-node-id="${escapeHtml(node.id)}" data-codes="${escapeHtml(codes.join(" "))}" data-color="${escapeHtml(inkOf(colorFor(node.id)))}" title="${escapeHtml(where)}" style="${escapeHtml(blockStyle(node))}">
     <span class="guess-anchor" aria-hidden="true"></span>
-    ${switchHtml(`data-bind-cat="1" data-node="${escapeHtml(node.id)}" aria-label="Show ${escapeHtml(node.name)}"`, checked)}
+    ${switchHtml(`data-bind-cat="1" data-node="${escapeHtml(node.id)}" aria-label="${escapeHtml(tr("showNode", { name: node.name }))}"`, checked)}
     <span class="name">${escapeHtml(node.name)}</span>
   </article>`;
 }
@@ -492,21 +510,21 @@ function renderDetail() {
   const showBindings = state.filter !== "suggestions";
   const suggestionsHtml = `<div class="side-main">
         <header class="cat-head master">
-          ${switchHtml(`data-cat="all" aria-label="Show all mapping suggestions"`, master)}
-          <span class="cat-name">Mapping suggestions</span>
-          <button type="button" class="text-button map-download" data-download-map>Download map</button>
+          ${switchHtml(`data-cat="all" aria-label="${escapeHtml(tr("showAllSuggestions"))}"`, master)}
+          <span class="cat-name">${escapeHtml(tr("mappingSuggestions"))}</span>
+          <button type="button" class="text-button map-download" data-download-map>${escapeHtml(tr("downloadMap"))}</button>
         </header>
         <div class="side-indent">${blocks}</div>
       </div>`;
   const bindingsHtml = `<aside class="side-bind">
         <header class="cat-head">
-          ${switchHtml(`data-cat="bindings" aria-label="Show all template bindings"`, bindingChecked)}
-          <span class="cat-name">Template bindings</span>
+          ${switchHtml(`data-cat="bindings" aria-label="${escapeHtml(tr("showAllBindings"))}"`, bindingChecked)}
+          <span class="cat-name">${escapeHtml(tr("templateBindings"))}</span>
         </header>
         <ul class="bind-tree side-indent">${bindingRows}</ul>
       </aside>`;
   const layout = state.filter === "all" ? " is-stacked" : (showSuggestions === showBindings ? "" : " is-single");
-  detail.innerHTML = `<p class="side-kicker">Filtered nodes</p>
+  detail.innerHTML = `<p class="side-kicker">${escapeHtml(tr("filteredNodes"))}</p>
     <div class="side-split${layout}">
       ${showSuggestions ? suggestionsHtml : ""}
       ${showBindings ? bindingsHtml : ""}
@@ -515,6 +533,11 @@ function renderDetail() {
 }
 
 function renderTree() {
+  if (state.treeHidden) {
+    d3.select(treeSvg).selectAll("*").remove();
+    drawSuggestionLines();
+    return;
+  }
   renderTemplateTree(treeSvg, displayTree(), {
     selectedId: state.focusId,
     activeIds: paintedIds(),
@@ -545,7 +568,7 @@ function nodePainted(data) {
 }
 
 function countLabel(count, singular, plural) {
-  return chip(`<strong>${count}</strong> ${count === 1 ? singular : plural}`);
+  return chip(`<strong>${count}</strong> ${escapeHtml(count === 1 ? singular : plural)}`);
 }
 
 function renderStats() {
@@ -554,10 +577,10 @@ function renderStats() {
   const guesses = (suggestions?.attached || []).reduce((sum, node) => sum + (node.suggestions?.length || 0), 0);
   const bindings = (comparison?.rows || []).filter((row) => row.opt || row.arch).length;
   stats.replaceChildren(
-    countLabel(cacheSize(), "SNOMED CT node cached", "SNOMED CT nodes cached"),
-    countLabel(counts.nodes, "template node", "template nodes"),
-    countLabel(bindings, "template binding", "template bindings"),
-    countLabel(guesses, "mapping suggestion", "mapping suggestions"),
+    countLabel(cacheSize(), tr("statCachedSingular"), tr("statCachedPlural")),
+    countLabel(counts.nodes, tr("statNodeSingular"), tr("statNodePlural")),
+    countLabel(bindings, tr("statBindingSingular"), tr("statBindingPlural")),
+    countLabel(guesses, tr("statSuggestionSingular"), tr("statSuggestionPlural")),
   );
 }
 
@@ -830,7 +853,7 @@ function annotate(graph) {
           stroke: mark.stroke,
           templateName: node.name,
           relationship: relation || "",
-          reason: relationshipText(relation),
+          reason: relationTitle(relation),
         });
         suggestionOf.set(code, list);
       }
@@ -921,22 +944,24 @@ function forceOptions() {
 
 async function refreshGraph() {
   const token = ++state.snomedToken;
-    const unique = [...new Set([
-      ...activeListings().flatMap((item) => item.codes),
-      ...state.importedCodes,
-    ])];
+  const lang = state.lang;
+  const unique = [...new Set([
+    ...activeListings().flatMap((item) => item.codes),
+    ...state.importedCodes,
+  ])];
   if (!unique.length) {
     state.graph = null;
     renderSnomed();
     snomedEmpty.hidden = false;
-    snomedCaption.textContent = "Nothing switched on.";
+    state.captionBase = tr("nothingSwitchedOn");
+    snomedCaption.textContent = state.captionBase;
     drawSuggestionLines();
-    return;
+    return null;
   }
   snomedEmpty.hidden = true;
   try {
-    const graph = await closureToRoot(unique);
-    if (token !== state.snomedToken) return;
+    const graph = await closureToRoot(unique, { lang });
+    if (token !== state.snomedToken) return null;
     annotate(graph);
     for (const listing of activeListings()) {
       for (const code of listing.codes) {
@@ -952,9 +977,11 @@ async function refreshGraph() {
     state.graph = graph;
     const shared = graph.nodes.filter((node) => node.cp).length;
     const misses = graph.nodes.filter((node) => node.error).length;
-    snomedCaption.textContent = misses
-      ? `${graph.nodes.length} concepts · ${misses} lookups failed`
-      : `${graph.nodes.length} concepts${shared ? ` · ${shared} shared` : ""}`;
+    const base = tr("captionConcepts", { count: graph.nodes.length });
+    state.captionBase = misses
+      ? `${base} · ${tr("captionFailed", { count: misses })}`
+      : `${base}${shared ? ` · ${tr("captionShared", { count: shared })}` : ""}`;
+    snomedCaption.textContent = state.captionBase;
     const reopen = state.popId;
     renderSnomed();
     if (reopen) {
@@ -965,8 +992,9 @@ async function refreshGraph() {
     if (state.snomedLayout !== "force") requestAnimationFrame(() => zoomGraph(snomedSvg, "fit"));
     renderStats();
   } catch (error) {
-    if (token !== state.snomedToken) return;
-    snomedCaption.textContent = "The terminology server did not answer.";
+    if (token !== state.snomedToken) return null;
+    state.captionBase = tr("terminologyNoAnswer");
+    snomedCaption.textContent = state.captionBase;
     errorBox.hidden = false;
     errorBox.textContent = error instanceof Error ? error.message : String(error);
     return error instanceof Error ? error : new Error(String(error));
@@ -975,13 +1003,17 @@ async function refreshGraph() {
 }
 
 function conceptLabel(item) {
-  return item?.name || item?.display || "Unnamed concept";
+  return item?.name || item?.display || tr("unnamedConcept");
 }
 
 function renderDescriptions(rows) {
-  if (!rows.length) return `<p class="pop-desc-status">No descriptions were returned.</p>`;
+  if (!rows.length) return `<p class="pop-desc-status">${escapeHtml(tr("noDescriptions"))}</p>`;
+  const langs = new Set(rows.map((row) => row.lang).filter(Boolean));
+  const showLangTag = langs.size > 1;
   return `<ul class="pop-descriptions">${rows.map((row) => {
-    return `<li><span class="kind">${escapeHtml(row.kind)}</span>${escapeHtml(row.term)}</li>`;
+    const kindText = translateDescKind(state.lang, row.kind);
+    const tag = showLangTag && row.lang ? ` (${row.lang})` : "";
+    return `<li><span class="kind">${escapeHtml(kindText + tag)}</span>${escapeHtml(row.term)}</li>`;
   }).join("")}</ul>`;
 }
 
@@ -989,21 +1021,22 @@ async function showDescriptions(code) {
   const host = document.querySelector("#popDescriptions");
   if (!host) return;
   const id = String(code);
-  const known = cachedConcept(id);
+  const lang = state.lang;
+  const known = cachedConcept(id, lang);
   if (Array.isArray(known?.descriptions)) {
     host.innerHTML = renderDescriptions(known.descriptions);
     return;
   }
   const token = ++state.descToken;
-  host.innerHTML = `<p class="pop-desc-status">Loading descriptions…</p>`;
+  host.innerHTML = `<p class="pop-desc-status">${escapeHtml(tr("loadingDescriptions"))}</p>`;
   try {
-    const rows = await lookupDescriptions(id);
-    if (token !== state.descToken || state.popId !== id) return;
+    const rows = await lookupDescriptions(id, { lang });
+    if (token !== state.descToken || state.popId !== id || state.lang !== lang) return;
     host.innerHTML = renderDescriptions(rows);
     placePop();
   } catch (error) {
-    if (token !== state.descToken || state.popId !== id) return;
-    host.innerHTML = `<p class="pop-desc-status">${escapeHtml(error instanceof Error ? error.message : "Descriptions could not be loaded.")}</p>`;
+    if (token !== state.descToken || state.popId !== id || state.lang !== lang) return;
+    host.innerHTML = `<p class="pop-desc-status">${escapeHtml(error instanceof Error ? error.message : tr("descriptionsLoadError"))}</p>`;
     placePop();
   }
 }
@@ -1015,8 +1048,8 @@ function openPop(item) {
   document.querySelector("#popTitle").textContent = conceptLabel(item);
   document.querySelector("#popCode").innerHTML = codeLink(item.id);
   const facts = [];
-  if (item.inactive) facts.push(["Status", "Inactive"]);
-  if (item.commonality > 1) facts.push(["Shared by", `${item.commonality} template nodes`]);
+  if (item.inactive) facts.push([tr("factStatus"), tr("factInactive")]);
+  if (item.commonality > 1) facts.push([tr("factSharedBy"), tr("factTemplateNodes", { count: item.commonality })]);
   document.querySelector("#popFacts").innerHTML = facts.map(([name, value]) => `<dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
   showDescriptions(item.id);
   const note = state.popNote;
@@ -1028,7 +1061,8 @@ function openPop(item) {
   pop.classList.remove("is-wide");
   for (const button of pop.querySelectorAll("#popChildren, #popSiblings, #popPickAdd")) button.disabled = false;
   document.querySelector("#popSources").innerHTML = (item.sources || []).map((source) => {
-    return `<p><strong>${escapeHtml(source.templateName)}</strong>${source.reason ? ` — ${escapeHtml(source.reason)}` : ""}</p>`;
+    const reason = source.relationship ? relationTitle(source.relationship) : source.reason;
+    return `<p><strong>${escapeHtml(source.templateName)}</strong>${reason ? ` — ${escapeHtml(reason)}` : ""}</p>`;
   }).join("");
   document.querySelector("#popPin").setAttribute("aria-checked", item.userPinned ? "true" : "false");
   document.querySelector("#popLabel").setAttribute("aria-checked", item.showLabel ? "true" : "false");
@@ -1070,8 +1104,8 @@ function placeSearch() {
   const button = document.querySelector(`[data-filter="${state.filter}"]`);
   const pill = button?.closest(".filter-pill");
   if (pill && search && search.parentElement !== pill) pill.append(search);
-  const name = button?.textContent?.trim() || "this list";
-  search?.setAttribute("aria-label", `Find in ${name}`);
+  const name = button?.textContent?.trim() || tr("thisList");
+  search?.setAttribute("aria-label", tr("searchInList", { name }));
 }
 
 function markFilter(name) {
@@ -1085,11 +1119,12 @@ function markFilter(name) {
 }
 
 async function relativesOf(kind, id) {
-  if (kind === "children") return directChildren(id);
+  const lang = state.lang;
+  if (kind === "children") return directChildren(id, { lang });
   const el = snomedSvg.querySelector(`[data-id="${CSS.escape(id)}"]`);
   const item = el ? d3.select(el).datum() : null;
   const parents = [...new Set((item?.outgoing || []).map((edge) => String(edge.target?.id || "")).filter(Boolean))];
-  const lists = await Promise.all(parents.map((parent) => directChildren(parent)));
+  const lists = await Promise.all(parents.map((parent) => directChildren(parent, { lang })));
   const seen = new Set();
   const rows = [];
   for (const list of lists) {
@@ -1105,7 +1140,6 @@ async function relativesOf(kind, id) {
 function showPick(kind, rows) {
   const pop = document.querySelector("#conceptPop");
   const list = document.querySelector("#popPickList");
-  const noun = kind === "children" ? "children" : "siblings";
   pop?.classList.add("is-wide");
   if (list) {
     list.innerHTML = rows.map((row) => {
@@ -1113,7 +1147,7 @@ function showPick(kind, rows) {
     }).join("");
   }
   const note = document.querySelector("#popPickNote");
-  if (note) note.textContent = `${rows.length} ${noun}. Choose which to add.`;
+  if (note) note.textContent = tr(kind === "children" ? "pickNoteChildren" : "pickNoteSiblings", { count: rows.length });
   const pick = document.querySelector("#popPick");
   if (pick) pick.hidden = false;
   const status = document.querySelector("#popGrowStatus");
@@ -1124,7 +1158,7 @@ function showPick(kind, rows) {
 async function importConcepts(codes) {
   for (const code of codes) state.importedCodes.add(String(code));
   const count = codes.length;
-  state.popNote = `Added ${count} concept${count === 1 ? "" : "s"}.`;
+  state.popNote = tr(count === 1 ? "addedConceptsSingular" : "addedConceptsPlural", { count });
   await refreshGraph();
 }
 
@@ -1138,7 +1172,7 @@ async function offerRelatives(kind) {
   const pick = document.querySelector("#popPick");
   if (pick) pick.hidden = true;
   document.querySelector("#conceptPop")?.classList.remove("is-wide");
-  if (status) status.textContent = kind === "children" ? "Asking for child concepts…" : "Asking for sibling concepts…";
+  if (status) status.textContent = tr(kind === "children" ? "askingChildren" : "askingSiblings");
   try {
     const present = new Set((state.graph?.nodes || []).map((node) => String(node.id)));
     const rows = (await relativesOf(kind, id))
@@ -1146,7 +1180,7 @@ async function offerRelatives(kind) {
       .sort((a, b) => a.display.localeCompare(b.display) || a.code.localeCompare(b.code));
     if (token !== state.growToken || state.popId !== id) return;
     if (!rows.length) {
-      if (status) status.textContent = kind === "children" ? "No further children to add." : "No further siblings to add.";
+      if (status) status.textContent = tr(kind === "children" ? "noMoreChildren" : "noMoreSiblings");
       return;
     }
     if (rows.length <= 5) {
@@ -1156,7 +1190,7 @@ async function offerRelatives(kind) {
     showPick(kind, rows);
   } catch (error) {
     if (token !== state.growToken || state.popId !== id) return;
-    if (status) status.textContent = error instanceof Error ? error.message : "The terminology server did not answer.";
+    if (status) status.textContent = error instanceof Error ? error.message : tr("terminologyNoAnswer");
   } finally {
     if (token === state.growToken) {
       for (const button of buttons) button.disabled = false;
@@ -1210,7 +1244,7 @@ function addFromGraph(node, concept) {
     code,
     display,
     relationship: "TARGET_EQUIVALENT",
-    reason: relationshipText("TARGET_EQUIVALENT"),
+    reason: relationTitle("TARGET_EQUIVALENT"),
     sourceCode,
     sourceDisplay,
   };
@@ -1344,7 +1378,13 @@ function shelfHidden() {
   return document.querySelector(".snomed-body")?.classList.contains("is-shelf-hidden");
 }
 
+function syncShelfToggleLabel() {
+  const button = document.querySelector("#shelfToggle");
+  button?.setAttribute("aria-label", shelfHidden() ? tr("showFilteredNodes") : tr("hideFilteredNodes"));
+}
+
 function fitTree() {
+  if (state.treeHidden) return;
   // A short list is not blown up to fill the panel.
   const maxScale = state.model?.kind === "list" ? 1.4 : 8;
   requestAnimationFrame(() => zoomGraph(treeSvg, "fit", maxScale));
@@ -1455,13 +1495,18 @@ function renderSnomed({ preserve = false } = {}) {
     onCollapseCluster: collapseCluster,
     onClusterHover: showGraphTip,
     onClusterHoverEnd: hideGraphTip,
+    formatClusterTip: (count, list) => tr("clusterExpandTip", { count, list }),
+    formatCollapseTip: (count) => tr("clusterCollapseTip", { count }),
+    clusterExpandDefault: tr("clusterExpandDefault"),
+    unnamedLabel: tr("unnamedConcept"),
+    twoLayerNote: tr("twoLayerNote"),
     onFrame: () => {
       drawSuggestionLines();
       placePop();
     },
   });
-  const stripped = snomedCaption.textContent.replace(/ · two-layer order \(graph too large for optimal\)$/, "");
-  snomedCaption.textContent = typeof note === "string" && note ? `${stripped} · ${note}` : stripped;
+  const base = state.captionBase || "";
+  snomedCaption.textContent = typeof note === "string" && note ? (base ? `${base} · ${note}` : note) : base;
 }
 
 function relayout() {
@@ -1474,7 +1519,91 @@ function relayout() {
   else drawSuggestionLines();
 }
 
+function listModelTitle(sources) {
+  if (!sources) return tr("listTitleFallback");
+  return tr(sources === 1 ? "listTitleSingular" : "listTitlePlural", { count: sources });
+}
+
+function isHostedByAnotherApp() {
+  if (state.viaPostMessage) return true;
+  try {
+    if (window.parent && window.parent !== window) return true;
+  } catch {
+    return true;
+  }
+  try {
+    if (window.opener && window.opener !== window) return true;
+  } catch {
+    return true;
+  }
+  return false;
+}
+
+function isSingleNodeModel(model) {
+  if (!model) return false;
+  if (model.kind === "list") return (model.suggestions?.attached?.length ?? 0) <= 1;
+  return (model.counts?.nodes ?? 0) <= 1;
+}
+
+function syncTreePaneVisibility() {
+  const hide = isHostedByAnotherApp() && isSingleNodeModel(state.model);
+  state.treeHidden = hide;
+  const bench = document.querySelector("#bench");
+  const splitter = document.querySelector("#splitter");
+  const treePane = document.querySelector(".pane-tree");
+  bench?.classList.toggle("is-tree-hidden", hide);
+  if (splitter) splitter.hidden = hide;
+  if (treePane) treePane.hidden = hide;
+}
+
+async function setLanguage(nextLang, { persist = true } = {}) {
+  const lang = normalizeLang(nextLang);
+  if (!lang || lang === state.lang) return;
+  state.lang = lang;
+  if (persist) persistLang(lang);
+  applyDomI18n(lang);
+  if (state.model?.kind === "list") {
+    const sources = state.model.sourceCount ?? state.model.suggestions?.attached?.length ?? 0;
+    const title = listModelTitle(sources);
+    state.model.templateId = title;
+    if (state.model.tree) state.model.tree.name = title;
+  }
+  const now = document.querySelector("#templateNow");
+  if (now && state.model) {
+    const label = templateLabel(state.model.templateId);
+    now.textContent = label;
+    now.title = state.model.templateId;
+  }
+  const tplFile = document.querySelector("#templateFile")?.files?.[0];
+  const tplFileName = document.querySelector("#templateFileName");
+  if (tplFileName && !tplFile) tplFileName.textContent = tr("chooseFile");
+  const mapFile = document.querySelector("#mapFile")?.files?.[0];
+  const mapFileName = document.querySelector("#mapFileName");
+  if (mapFileName && !mapFile) mapFileName.textContent = tr("chooseFile");
+  setTreeDirection(state.treeDirection);
+  placeSearch();
+  syncShelfToggleLabel();
+  refreshHandoffMessage();
+  renderStats();
+  renderTree();
+  renderDetail();
+  await refreshGraph();
+  if (state.lang !== lang) return;
+  renderStats();
+  renderDetail();
+  if (state.popId) {
+    const el = snomedSvg.querySelector(`[data-id="${CSS.escape(state.popId)}"]`);
+    const datum = el ? d3.select(el).datum() : null;
+    if (datum) openPop(datum);
+  }
+}
+
 function wireChrome() {
+  document.querySelectorAll(".lang-tog[data-lang]").forEach((button) => {
+    button.addEventListener("click", () => {
+      void setLanguage(button.dataset.lang);
+    });
+  });
   filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
       markFilter(button.dataset.filter);
@@ -1503,7 +1632,7 @@ function wireChrome() {
     snomedSvg?.classList.toggle("is-clusters-plain", Boolean(hidden));
     const button = document.querySelector("#shelfToggle");
     button?.setAttribute("aria-expanded", hidden ? "false" : "true");
-    button?.setAttribute("aria-label", hidden ? "Show filtered nodes" : "Hide filtered nodes");
+    syncShelfToggleLabel();
     if (hidden) {
       d3.select(linkOverlay).selectAll("g.dash").remove();
       return;
@@ -1702,16 +1831,16 @@ function wireChrome() {
     const chosen = [...document.querySelectorAll("#popPickList input:checked")].map((input) => input.value);
     const status = document.querySelector("#popGrowStatus");
     if (!chosen.length) {
-      if (status) status.textContent = "Choose at least one concept.";
+      if (status) status.textContent = tr("chooseAtLeastOne");
       return;
     }
     const button = document.querySelector("#popPickAdd");
     if (button) button.disabled = true;
-    if (status) status.textContent = "Adding the selected concepts…";
+    if (status) status.textContent = tr("addingSelected");
     try {
       await importConcepts(chosen);
     } catch (error) {
-      if (status) status.textContent = error instanceof Error ? error.message : "The terminology server did not answer.";
+      if (status) status.textContent = error instanceof Error ? error.message : tr("terminologyNoAnswer");
       if (button) button.disabled = false;
     }
   });
@@ -1769,14 +1898,16 @@ function wireChrome() {
 }
 
 wireChrome();
+setTreeDirection(state.treeDirection);
 for (const element of [document.querySelector("#snomedViewport"), document.querySelector("#treeViewport")]) {
   element?.addEventListener("scroll", drawSuggestionLines, { passive: true });
 }
 snomedSvg.addEventListener("termviz-view", scheduleLines);
-snomedCaption.textContent = "Reading the International Patient Summary…";
+state.captionBase = tr("readingIps");
+snomedCaption.textContent = state.captionBase;
 
 function templateLabel(id) {
-  const text = String(id || "Template");
+  const text = String(id || tr("templateHeading"));
   if (/^https?:/i.test(text)) {
     const file = decodeURIComponent(text.split("/").pop()?.split("?")[0] || text);
     return file.replace(/\.(opt|oet|xml|adl|adls|json)$/i, "") || file;
@@ -1806,6 +1937,7 @@ function showModel(model) {
   const wasList = state.model?.kind === "list";
   state.model = model;
   if (model.kind !== "list") state.templateModel = model;
+  syncTreePaneVisibility();
   // A list has no template, so its tree starts turned once, as after one press of Rotate tree.
   if (model.kind === "list" && !wasList) setTreeDirection(nextTreeDirection("bottom"));
   else if (model.kind !== "list" && wasList) setTreeDirection("bottom");
@@ -1868,23 +2000,23 @@ async function loadFromDialog() {
   const url = urlField?.value.trim() || "";
   const file = fileField?.files?.[0];
   if (!file && !url) {
-    templateMessage("Enter a URL or choose a file.", true);
+    templateMessage(tr("enterUrlOrFile"), true);
     return;
   }
   setTemplateBusy(true);
-  templateMessage(file ? `Reading ${file.name}…` : "Reading the template…", false);
+  templateMessage(file ? tr("readingFile", { name: file.name }) : tr("readingTemplate"), false);
   try {
     const model = file
       ? await loadTemplateFromText(await file.text(), { name: file.name })
       : await loadTemplateFromUrl(url);
-    templateMessage("Looking up SNOMED CT concepts…", false);
+    templateMessage(tr("lookingUpSnomed"), false);
     const graphError = await showModel(model);
     if (graphError) throw graphError;
     state.userTemplate = true;
     if (urlField) urlField.value = "";
     if (fileField) fileField.value = "";
     const fileName = document.querySelector("#templateFileName");
-    if (fileName) fileName.textContent = "Choose a file";
+    if (fileName) fileName.textContent = tr("chooseFile");
     dialog?.close();
     templateMessage("", false);
   } catch (error) {
@@ -1918,7 +2050,7 @@ document.querySelector("#templateUrl")?.addEventListener("keydown", (event) => {
 document.querySelector("#templateFile")?.addEventListener("change", () => {
   const file = document.querySelector("#templateFile")?.files?.[0];
   const fileName = document.querySelector("#templateFileName");
-  if (fileName) fileName.textContent = file ? file.name : "Choose a file";
+  if (fileName) fileName.textContent = file ? file.name : tr("chooseFile");
 });
 
 function setMapReview(source, code, review, nodeId, { reveal = false } = {}) {
@@ -2033,20 +2165,21 @@ function restoreSuggestions(root, bag) {
 }
 
 async function applyMapRows(rows) {
-  if (!state.model?.tree) throw new Error("Load a template before a map.");
-  const unseen = [...new Set(rows.map((row) => row.code).filter((code) => !cachedConcept(code)))];
-  if (unseen.length) await closureToRoot(unseen);
+  if (!state.model?.tree) throw new Error(tr("loadTemplateBeforeMap"));
+  const unseen = [...new Set(rows.map((row) => row.code).filter((code) => !hasConceptForLang(code, state.lang)))];
+  if (unseen.length) await closureToRoot(unseen, { lang: state.lang });
   const skipped = rows.filter((row) => !conceptIsPlaceable(row.code));
   rows = rows.filter((row) => conceptIsPlaceable(row.code));
-  if (!rows.length) throw new Error(skipped.length ? "Every target code is inactive or missing from the terminology server." : "The file has no Snap2SNOMED rows.");
+  if (!rows.length) throw new Error(tr(skipped.length ? "noPlaceableCodes" : "noSnapRows"));
   const previous = snapshotSuggestions(state.model.tree);
   clearSuggestions(state.model.tree);
   const result = attachSnapMap(state.model.tree, rows);
   if (!result.attached.length) {
     restoreSuggestions(state.model.tree, previous);
-    throw Object.assign(new Error("None of the source paths are in the current template."), { code: "no-match" });
+    throw Object.assign(new Error(tr("noSourcePathsInTemplate")), { code: "no-match" });
   }
   state.model.suggestions = result;
+  syncTreePaneVisibility();
   state.mapReviews = new Map();
   state.mapRelations = new Map();
   state.dismissIdle = new Set();
@@ -2071,14 +2204,16 @@ async function applyMapRows(rows) {
 
 // Shows a map with no matching template as its own tree (see README: "A list without a template").
 async function applyListRows(rows) {
-  const unseen = [...new Set(rows.map((row) => row.code).filter((code) => !cachedConcept(code)))];
-  if (unseen.length) await closureToRoot(unseen);
+  const unseen = [...new Set(rows.map((row) => row.code).filter((code) => !hasConceptForLang(code, state.lang)))];
+  if (unseen.length) await closureToRoot(unseen, { lang: state.lang });
   const skipped = rows.filter((row) => !conceptIsPlaceable(row.code));
   rows = rows.filter((row) => conceptIsPlaceable(row.code));
-  if (!rows.length) throw new Error(skipped.length ? "Every target code is inactive or missing from the terminology server." : "The file has no Snap2SNOMED rows.");
+  if (!rows.length) throw new Error(tr(skipped.length ? "noPlaceableCodes" : "noSnapRows"));
   const model = buildListModel(rows);
   const sources = new Set(rows.map((row) => row.sourceCode)).size;
-  model.templateId = `Mapping suggestion list (${sources} ${sources === 1 ? "source" : "sources"})`;
+  model.sourceCount = sources;
+  model.templateId = listModelTitle(sources);
+  if (model.tree) model.tree.name = model.templateId;
   const failed = await showModel(model);
   if (failed) throw failed;
   return { attached: model.suggestions.attached, missing: [], skipped: skipped.length, mode: "list" };
@@ -2129,30 +2264,30 @@ async function loadMapFromDialog() {
   const url = urlField?.value.trim() || "";
   const file = fileField?.files?.[0];
   if (!file && !url) {
-    mapMessage("Enter a URL or choose a file.", true);
+    mapMessage(tr("enterUrlOrFile"), true);
     return;
   }
   setMapBusy(true);
-  mapMessage(file ? `Reading ${file.name}…` : "Reading the map…", false);
+  mapMessage(file ? tr("readingFile", { name: file.name }) : tr("readingMap"), false);
   try {
     let text = "";
     if (file) text = await file.text();
     else {
       const response = await fetch(url);
-      if (!response.ok) throw new Error(`The map URL returned ${response.status}.`);
+      if (!response.ok) throw new Error(tr("mapUrlReturned", { status: response.status }));
       text = await response.text();
     }
-    mapMessage("Matching paths and looking up SNOMED CT…", false);
+    mapMessage(tr("matchingAndLookup"), false);
     const result = await applyIncomingMap(parseSnapMap(text));
     if (fileField) fileField.value = "";
     const fileName = document.querySelector("#mapFileName");
-    if (fileName) fileName.textContent = "Choose a file";
+    if (fileName) fileName.textContent = tr("chooseFile");
     if (urlField) urlField.value = "";
     const notes = [];
-    if (result.skipped) notes.push(`Left out ${result.skipped} inactive or unknown codes.`);
-    if (result.missing.length) notes.push(`Not in this template: ${result.missing.join(", ")}`);
+    if (result.skipped) notes.push(tr("leftOutSkipped", { count: result.skipped }));
+    if (result.missing.length) notes.push(tr("notInTemplate", { list: result.missing.join(", ") }));
     if (notes.length) {
-      mapMessage(`Loaded ${result.attached.length} paths. ${notes.join(" ")}`, false);
+      mapMessage(`${tr("loadedPaths", { count: result.attached.length })} ${notes.join(" ")}`, false);
       return;
     }
     dialog?.close();
@@ -2188,13 +2323,14 @@ document.querySelector("#mapUrl")?.addEventListener("keydown", (event) => {
 document.querySelector("#mapFile")?.addEventListener("change", () => {
   const file = document.querySelector("#mapFile")?.files?.[0];
   const fileName = document.querySelector("#mapFileName");
-  if (fileName) fileName.textContent = file ? file.name : "Choose a file";
+  if (fileName) fileName.textContent = file ? file.name : tr("chooseFile");
 });
 const TREE_DIRECTIONS = ["bottom", "left", "top", "right"];
 
 function rotateTreeLabel(direction) {
-  const where = { bottom: "bottom", left: "left", top: "top", right: "right" }[direction] || "bottom";
-  return `Rotate tree. Root is at the ${where}.`;
+  const keys = { bottom: "dirBottom", left: "dirLeft", top: "dirTop", right: "dirRight" };
+  const where = tr(keys[direction] || "dirBottom");
+  return tr("rotateTreeAria", { where });
 }
 
 function nextTreeDirection(direction) {
@@ -2226,6 +2362,16 @@ function handoffMessage(text, failed) {
   handoffBox.setAttribute("role", failed ? "alert" : "status");
 }
 
+function setHandoff(render, failed) {
+  state.lastHandoff = render ? { render, failed } : null;
+  handoffMessage(render ? render() : "", failed);
+}
+
+function refreshHandoffMessage() {
+  if (!state.lastHandoff) return;
+  handoffMessage(state.lastHandoff.render(), state.lastHandoff.failed);
+}
+
 function describeError(error) {
   return error instanceof Error ? error.message : String(error);
 }
@@ -2235,10 +2381,10 @@ function httpUrl(value) {
   try {
     url = new URL(String(value || "").trim(), window.location.href);
   } catch {
-    throw new Error(`Not a valid URL: ${value}`);
+    throw new Error(tr("invalidUrl", { value }));
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new Error("Only http(s) URLs can be loaded.");
+    throw new Error(tr("onlyHttpUrls"));
   }
   return url.href;
 }
@@ -2249,9 +2395,9 @@ async function fetchMapText(value) {
   try {
     response = await fetch(url);
   } catch {
-    throw new Error(`Could not fetch the map at ${url}. The server may be unreachable or may not allow cross-origin requests (CORS).`);
+    throw new Error(tr("fetchMapCors", { url }));
   }
-  if (!response.ok) throw new Error(`The map URL returned ${response.status}.`);
+  if (!response.ok) throw new Error(tr("mapUrlReturned", { status: response.status }));
   return response.text();
 }
 
@@ -2259,17 +2405,25 @@ async function fetchMapText(value) {
 async function applyMapText(text, options = {}) {
   const rows = parseSnapMap(text);
   if (!rows.length) {
-    throw new Error("Not a valid Snap2SNOMED map. Expected a CSV or TSV with the columns source_code, source_display, target_code, target_display and relationship_type.");
+    throw new Error(tr("invalidSnapMap"));
   }
   return applyIncomingMap(rows, options);
 }
 
 function mapNotes(result) {
   const notes = [];
-  if (result.skipped) notes.push(`Left out ${result.skipped} inactive or unknown codes.`);
-  if (result.missing.length) notes.push(`Not in this template: ${result.missing.join(", ")}`);
-  if (result.mode === "list") notes.unshift("Shown as a list, because the data came without a matching template.");
+  if (result.skipped) notes.push(tr("leftOutSkipped", { count: result.skipped }));
+  if (result.missing.length) notes.push(tr("notInTemplate", { list: result.missing.join(", ") }));
+  if (result.mode === "list") notes.unshift(tr("shownAsListNote"));
   return notes;
+}
+
+function renderHandoffResult(result) {
+  if (state.treeHidden && result.mode === "list" && !result.skipped && !result.missing.length) {
+    return "";
+  }
+  const notes = mapNotes(result);
+  return notes.length ? `${tr("loadedPaths", { count: result.attached.length })} ${notes.join(" ")}` : "";
 }
 
 let resolveModelReady;
@@ -2305,19 +2459,24 @@ function reply(event, payload) {
 window.addEventListener("message", (event) => {
   const data = event.data;
   if (!data || typeof data !== "object" || data.type !== "termviz:load-map") return;
+  state.viaPostMessage = true;
   const id = data.id;
   const withId = (payload) => (id === undefined ? payload : { ...payload, id });
   if (typeof data.csv !== "string" && typeof data.url !== "string") {
-    reply(event, withId({ type: "termviz:map-error", message: "Send either csv (the map as text) or url (an http or https address)." }));
+    reply(event, withId({ type: "termviz:map-error", message: tr("postMessageMissingPayload") }));
     return;
   }
   enqueueHandoff(async () => {
     try {
-      handoffMessage("Loading mapping suggestions…", false);
+      const requestedLang = normalizeLang(data.lang);
+      if (requestedLang && requestedLang !== state.lang) {
+        await setLanguage(requestedLang, { persist: false });
+      }
+      setHandoff(() => tr("loadingMapHandoff"), false);
       const text = typeof data.csv === "string" ? data.csv : await fetchMapText(data.url);
       const result = await applyMapText(text, { listOnly: data.listOnly === true, handoff: true });
-      const notes = mapNotes(result);
-      handoffMessage(notes.length ? `Loaded ${result.attached.length} paths. ${notes.join(" ")}` : "", false);
+      const summary = renderHandoffResult(result);
+      setHandoff(summary ? () => renderHandoffResult(result) : null, false);
       reply(event, withId({
         type: "termviz:map-loaded",
         attached: result.attached.length,
@@ -2326,8 +2485,9 @@ window.addEventListener("message", (event) => {
         mode: result.mode,
       }));
     } catch (error) {
-      handoffMessage(describeError(error), true);
-      reply(event, withId({ type: "termviz:map-error", message: describeError(error) }));
+      const msg = describeError(error);
+      setHandoff(() => msg, true);
+      reply(event, withId({ type: "termviz:map-error", message: msg }));
     }
   }).catch(() => {});
 });
@@ -2360,7 +2520,8 @@ async function startFromUrl() {
         state.userTemplate = true;
       } catch (error) {
         templateFailed = true;
-        handoffMessage(`The template from ?template= could not be loaded: ${describeError(error)}`, true);
+        const msg = describeError(error);
+        setHandoff(() => tr("templateParamFailed", { error: msg }), true);
         await showModel(await loadIpsModel());
       }
     } else {
@@ -2369,7 +2530,8 @@ async function startFromUrl() {
   } catch (error) {
     errorBox.hidden = false;
     errorBox.textContent = describeError(error);
-    snomedCaption.textContent = "The template could not be read.";
+    state.captionBase = tr("templateUnreadable");
+    snomedCaption.textContent = state.captionBase;
     rejectModelReady(error);
     return;
   }
@@ -2378,13 +2540,14 @@ async function startFromUrl() {
   if (templateFailed) return;
   await enqueueHandoff(async () => {
     try {
-      handoffMessage("Loading mapping suggestions from ?map= …", false);
+      setHandoff(() => tr("loadingMapFromParam"), false);
       const listOnly = params.get("list") === "1" || params.get("mode") === "list";
       const result = await applyMapText(await fetchMapText(mapParam), { listOnly, handoff: true });
-      const notes = mapNotes(result);
-      handoffMessage(notes.length ? `Loaded ${result.attached.length} paths. ${notes.join(" ")}` : "", false);
+      const summary = renderHandoffResult(result);
+      setHandoff(summary ? () => renderHandoffResult(result) : null, false);
     } catch (error) {
-      handoffMessage(`The map from ?map= could not be loaded: ${describeError(error)}`, true);
+      const msg = describeError(error);
+      setHandoff(() => tr("mapParamFailed", { error: msg }), true);
     }
   });
 }

@@ -59,21 +59,24 @@ function check(name, ok, detail = "") {
 
 const suggestionCount = (page) => page.evaluate(() => {
   const text = document.querySelector("#stats")?.textContent || "";
-  return Number(/(\d+)\s*mapping suggestion/.exec(text)?.[1] ?? -1);
+  return Number(/(\d+)\s*(?:mapping suggestion|mappningsförslag)/.exec(text)?.[1] ?? -1);
 });
 
 const cors = await serve(45002, true);
 const noCors = await serve(45003, false);
 const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 
-async function open(url) {
+async function open(url, lang = "en") {
+  const target = new URL(url);
+  if (lang && !target.searchParams.has("lang")) target.searchParams.set("lang", lang);
   const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(url);
+  await page.goto(target.toString());
   return { page, errors };
 }
 const settle = (page) => page.waitForFunction(() => /\d+\s*mapping suggestion/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 30000 });
+const settleSv = (page) => page.waitForFunction(() => /\d+\s*mappningsförslag/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 30000 });
 
 try {
   // Baseline: the default map.
@@ -259,7 +262,7 @@ try {
       const frame = document.createElement("iframe");
       frame.id = "tv";
       frame.style.cssText = "width:1400px;height:800px";
-      frame.src = `${app}/termviz-mapper-test.html`;
+      frame.src = `${app}/termviz-mapper-test.html?lang=en`;
       document.body.append(frame);
     }, APP);
     const wait = (type, from = 0) => host.waitForFunction(([t, f]) => window.inbox.slice(f).some((m) => m.data?.type === t), [type, from], { timeout: 45000 });
@@ -346,7 +349,7 @@ try {
       const frame = document.createElement("iframe");
       frame.id = "tv";
       frame.style.cssText = "width:1400px;height:800px";
-      frame.src = `${app}/termviz-mapper-test.html?template=${encodeURIComponent("/models/International_Patient_Summary.opt")}`;
+      frame.src = `${app}/termviz-mapper-test.html?lang=en&template=${encodeURIComponent("/models/International_Patient_Summary.opt")}`;
       document.body.append(frame);
     }, APP);
     await host.waitForFunction(() => window.inbox.some((m) => m.data?.type === "termviz:ready"), null, { timeout: 45000 });
@@ -364,7 +367,7 @@ try {
     const host = await browser.newPage();
     await host.goto("http://localhost:45002/host.html");
     const reply = await host.evaluate((app) => new Promise((resolve) => {
-      const popup = window.open(`${app}/termviz-mapper-test.html`);
+      const popup = window.open(`${app}/termviz-mapper-test.html?lang=en`);
       // Do not wait for termviz:ready: send straight away, repeatedly, until the first reply.
       window.addEventListener("message", (e) => { if (/map-/.test(e.data?.type || "")) resolve(e.data); });
       let sent = false;
@@ -377,6 +380,185 @@ try {
     }), APP);
     check("popup: ready then early message gets a reply", reply.type === "termviz:map-error" || reply.type === "termviz:map-loaded", JSON.stringify(reply));
     await host.close();
+  }
+
+  // 4. Default Swedish UI and live Svenska <-> English toggle
+  {
+    const { page, errors } = await open(`${APP}/termviz-mapper-test.html`, null);
+    await settleSv(page);
+    await page.waitForFunction(() => /läkemedelsprodukt/i.test(document.querySelector("#snomedSvg")?.textContent || ""), null, { timeout: 30000 });
+    const svInfo = await page.evaluate(() => {
+      const svBtn = document.querySelector('.lang-tog[data-lang="sv"]');
+      return {
+        lang: document.documentElement.lang,
+        loadBtn: document.querySelector("#loadTemplate")?.textContent?.trim() || "",
+        tplLabel: document.querySelector('[data-i18n="templateHeading"]')?.textContent?.trim() || "",
+        tpl: document.querySelector("#templateNow")?.textContent || "",
+        svActive: (svBtn?.classList.contains("is-on") && svBtn?.getAttribute("aria-pressed") === "true") || false,
+        svgText: document.querySelector("#snomedSvg")?.textContent || "",
+      };
+    });
+    check(
+      "default Swedish UI and bundled Swedish SNOMED labels",
+      svInfo.lang === "sv"
+        && /Läs in mall/.test(svInfo.loadBtn)
+        && svInfo.tplLabel === "Mall"
+        && /International Patient Summary/.test(svInfo.tpl)
+        && svInfo.svActive
+        && /Snomed\s*CT-begrepp/i.test(svInfo.svgText)
+        && /läkemedelsprodukt/i.test(svInfo.svgText)
+        && /hjärtfrekvens i vila/i.test(svInfo.svgText)
+        && errors.length === 0,
+      JSON.stringify({ lang: svInfo.lang, loadBtn: svInfo.loadBtn, tplLabel: svInfo.tplLabel, tpl: svInfo.tpl, svActive: svInfo.svActive, errors }),
+    );
+
+    await page.click('.lang-tog[data-lang="en"]');
+    await settle(page);
+    await page.waitForFunction(() => /Medicinal product/i.test(document.querySelector("#snomedSvg")?.textContent || ""), null, { timeout: 30000 });
+    const enInfo = await page.evaluate(() => {
+      const enBtn = document.querySelector('.lang-tog[data-lang="en"]');
+      return {
+        lang: document.documentElement.lang,
+        loadBtn: document.querySelector("#loadTemplate")?.textContent?.trim() || "",
+        enActive: (enBtn?.classList.contains("is-on") && enBtn?.getAttribute("aria-pressed") === "true") || false,
+        svgText: document.querySelector("#snomedSvg")?.textContent || "",
+      };
+    });
+    check(
+      "live toggle to English updates UI and SNOMED graph labels",
+      enInfo.lang === "en" && /Load template/.test(enInfo.loadBtn) && enInfo.enActive && /Medicinal product/i.test(enInfo.svgText) && /SNOMED\s*CT\s*Concept/i.test(enInfo.svgText),
+      JSON.stringify({ lang: enInfo.lang, loadBtn: enInfo.loadBtn, enActive: enInfo.enActive }),
+    );
+
+    await page.click('.lang-tog[data-lang="sv"]');
+    await settleSv(page);
+    await page.waitForFunction(() => /läkemedelsprodukt/i.test(document.querySelector("#snomedSvg")?.textContent || ""), null, { timeout: 30000 });
+    check("live toggle back to Swedish restores Swedish graph labels", await page.evaluate(() => document.documentElement.lang === "sv"));
+    await page.close();
+  }
+
+  // 5. Hosted MAPLE depression popup: live Ontoserver Swedish lookup, single-node pane hiding, and dynamic 2-node restore
+  {
+    const MAPLE_DEP = [
+      HEADER,
+      "F32-P,Depressiv episod,871840004,Depressive episode,TARGET_EQUIVALENT",
+      "F32-P,Depressiv episod,35489007,Depressive disorder,TARGET_EQUIVALENT",
+      "F32-P,Depressiv episod,370143000,Major depressive disorder,TARGET_NARROWER",
+      "F32-P,Depressiv episod,394924000,Depressive symptoms,TARGET_BROADER",
+      "",
+    ].join("\n");
+
+    const host = await browser.newPage();
+    await host.goto("http://localhost:45002/host.html");
+    const [popup] = await Promise.all([
+      host.waitForEvent("popup"),
+      host.evaluate((app) => {
+        window.inbox = [];
+        window.addEventListener("message", (e) => window.inbox.push({ origin: e.origin, data: e.data }));
+        window._tvPopup = window.open(`${app}/termviz-mapper-test.html`);
+      }, APP),
+    ]);
+    await popup.setViewportSize({ width: 1500, height: 900 });
+    await host.waitForFunction(() => window.inbox.some((m) => m.data?.type === "termviz:ready"), null, { timeout: 45000 });
+
+    let from = await host.evaluate(() => window.inbox.length);
+    await host.evaluate((csv) => window._tvPopup.postMessage({ type: "termviz:load-map", csv, listOnly: true }, "*"), MAPLE_DEP);
+    await host.waitForFunction((f) => window.inbox.slice(f).some((m) => m.data?.type === "termviz:map-loaded"), from, { timeout: 45000 });
+
+    await popup.waitForFunction(() => {
+      const svg = document.querySelector("#snomedSvg")?.textContent || "";
+      return /depressiv episod/i.test(svg) && /depression/i.test(svg) && /kliniskt fynd/i.test(svg);
+    }, null, { timeout: 60000 });
+
+    const svPopupInfo = await popup.evaluate(() => {
+      const bench = document.querySelector("#bench");
+      const paneTree = document.querySelector(".pane-tree");
+      const splitter = document.querySelector("#splitter");
+      const snomedPane = document.querySelector("#snomedPane");
+      return {
+        lang: document.documentElement.lang,
+        treeHidden: bench?.classList.contains("is-tree-hidden") || false,
+        paneTreeHeight: paneTree?.offsetHeight ?? -1,
+        splitterHeight: splitter?.offsetHeight ?? -1,
+        snomedRatio: snomedPane ? snomedPane.getBoundingClientRect().height / window.innerHeight : 0,
+        svgText: document.querySelector("#snomedSvg")?.textContent || "",
+        paneText: snomedPane?.textContent || "",
+      };
+    });
+    check(
+      "hosted 1-node MAPLE popup hides bottom pane and renders live Swedish SNOMED terms",
+      svPopupInfo.lang === "sv"
+        && svPopupInfo.treeHidden
+        && svPopupInfo.paneTreeHeight === 0
+        && svPopupInfo.splitterHeight === 0
+        && svPopupInfo.snomedRatio > 0.85
+        && /depressiv episod/i.test(svPopupInfo.svgText)
+        && /depression/i.test(svPopupInfo.svgText)
+        && /egentlig depression/i.test(svPopupInfo.svgText)
+        && /symtom på\s*depression/i.test(svPopupInfo.svgText)
+        && /kliniskt fynd/i.test(svPopupInfo.svgText),
+      JSON.stringify({
+        treeHidden: svPopupInfo.treeHidden,
+        paneTreeHeight: svPopupInfo.paneTreeHeight,
+        splitterHeight: svPopupInfo.splitterHeight,
+        snomedRatio: Number(svPopupInfo.snomedRatio.toFixed(3)),
+      }),
+    );
+
+    await popup.click('.lang-tog[data-lang="en"]');
+    await popup.waitForFunction(() => {
+      const svg = document.querySelector("#snomedSvg")?.textContent || "";
+      return /Depressive episode/i.test(svg) && /Depressive disorder/i.test(svg);
+    }, null, { timeout: 60000 });
+    check(
+      "hosted popup toggle to English switches live Ontoserver terms to English",
+      await popup.evaluate(() => document.documentElement.lang === "en" && /Depressive episode/i.test(document.querySelector("#snomedSvg")?.textContent || "")),
+    );
+
+    from = await host.evaluate(() => window.inbox.length);
+    await host.evaluate((csv) => window._tvPopup.postMessage({ type: "termviz:load-map", csv }, "*"), LIST_FLAT);
+    await host.waitForFunction((f) => window.inbox.slice(f).some((m) => m.data?.type === "termviz:map-loaded"), from, { timeout: 45000 });
+    await popup.waitForFunction(() => !document.querySelector("#bench")?.classList.contains("is-tree-hidden"), null, { timeout: 15000 });
+    const multiInfo = await popup.evaluate(() => ({
+      treeHidden: document.querySelector("#bench")?.classList.contains("is-tree-hidden") ?? true,
+      paneTreeHeight: document.querySelector(".pane-tree")?.offsetHeight ?? 0,
+      splitterHeight: document.querySelector("#splitter")?.offsetHeight ?? 0,
+    }));
+    check(
+      "hosted popup shows bottom pane again when switching to 2-source list",
+      !multiInfo.treeHidden && multiInfo.paneTreeHeight > 50 && multiInfo.splitterHeight > 0,
+      JSON.stringify(multiInfo),
+    );
+
+    from = await host.evaluate(() => window.inbox.length);
+    await host.evaluate((csv) => window._tvPopup.postMessage({ type: "termviz:load-map", csv }, "*"), ONE_ROW);
+    await host.waitForFunction((f) => window.inbox.slice(f).some((m) => m.data?.type === "termviz:map-loaded"), from, { timeout: 45000 });
+    await popup.waitForFunction(() => document.querySelector("#bench")?.classList.contains("is-tree-hidden"), null, { timeout: 15000 });
+    check(
+      "hosted popup hides bottom pane again when switching back to 1-source row",
+      await popup.evaluate(() => (document.querySelector("#bench")?.classList.contains("is-tree-hidden") || false) && (document.querySelector(".pane-tree")?.offsetHeight ?? -1) === 0),
+    );
+
+    await popup.close();
+    await host.close();
+  }
+
+  // 6. Standalone tab with 1-node map keeps bottom pane visible
+  {
+    const { page, errors } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent("http://localhost:45002/one.csv")}`, null);
+    await page.waitForFunction(() => /Mappningsförslagslista \(1 källa\)/.test(document.querySelector("#templateNow")?.textContent || ""), null, { timeout: 45000 });
+    const info = await page.evaluate(() => ({
+      tpl: document.querySelector("#templateNow")?.textContent || "",
+      treeHidden: document.querySelector("#bench")?.classList.contains("is-tree-hidden") ?? true,
+      paneTreeHeight: document.querySelector(".pane-tree")?.offsetHeight ?? 0,
+      nodes: document.querySelectorAll("#treeSvg .tpl-node").length,
+    }));
+    check(
+      "standalone tab with 1-node map keeps bottom pane visible",
+      !info.treeHidden && info.paneTreeHeight > 50 && info.nodes >= 1 && info.nodes <= 3 && errors.length === 0,
+      JSON.stringify({ ...info, errors }),
+    );
+    await page.close();
   }
 } finally {
   await browser.close();

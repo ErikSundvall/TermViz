@@ -3,6 +3,7 @@
   "system": "http://snomed.info/sct",
   "root": "138875005",
   "edition": "http://snomed.info/sct/900000000000207008",
+  "swedishEdition": "http://snomed.info/sct/45991000052106",
   "seeds": [
     "105590001",
     "105903003",
@@ -85,6 +86,7 @@
     {
       "code": "103228002",
       "display": "Hemoglobin saturation with oxygen",
+      "displaySv": "hemoglobinets syremättnad",
       "parents": [
         "86084001",
         "736015003"
@@ -111,11 +113,44 @@
           "kind": "Synonym",
           "term": "O2 -oxygen saturation"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "hemoglobinets syremättnad",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Hemoglobin saturation with oxygen (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Haemoglobin saturation with oxygen",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Hemoglobin saturation with oxygen",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Blood oxygen saturation",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "O2 -oxygen saturation",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "105590001",
       "display": "Substance",
+      "displaySv": "substans",
       "parents": [
         "138875005"
       ],
@@ -133,11 +168,34 @@
           "kind": "Synonym",
           "term": "Substances"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "substans",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Substance (substance)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Substance",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Substances",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "105903003",
       "display": "General drug type",
+      "displaySv": "generell läkemedelstyp",
       "parents": [],
       "inactive": true,
       "descriptions": [
@@ -149,11 +207,29 @@
           "kind": "Preferred term",
           "term": "General drug type"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "generell läkemedelstyp",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "General drug type (product)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "General drug type",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "106229004",
       "display": "Qualifier for type of diagnosis",
+      "displaySv": "bestämningsvärde för typ av diagnos",
       "parents": [
         "362981000"
       ],
@@ -167,11 +243,29 @@
           "kind": "Preferred term",
           "term": "Qualifier for type of diagnosis"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "bestämningsvärde för typ av diagnos",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Qualifier for type of diagnosis (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Qualifier for type of diagnosis",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "106237007",
       "display": "Linkage concept",
+      "displaySv": "relationsbegrepp",
       "parents": [
         "900000000000441003"
       ],
@@ -185,11 +279,29 @@
           "kind": "Preferred term",
           "term": "Linkage concept"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "relationsbegrepp",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Linkage concept (linkage concept)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Linkage concept",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "118223001",
       "display": "Patient status finding",
+      "displaySv": "fynd som rör patientstatus",
       "parents": [
         "404684003"
       ],
@@ -203,11 +315,29 @@
           "kind": "Preferred term",
           "term": "Patient status finding"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "fynd som rör patientstatus",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Patient status finding (finding)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Patient status finding",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "118598001",
       "display": "Property",
+      "displaySv": "mätbar egenskap",
       "parents": [
         "362981000"
       ],
@@ -221,11 +351,29 @@
           "kind": "Preferred term",
           "term": "Property"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "mätbar egenskap",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Property (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Property",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "128927009",
       "display": "Procedure by method",
+      "displaySv": "åtgärd, indelning efter metod",
       "parents": [
         "71388002"
       ],
@@ -239,11 +387,29 @@
           "kind": "Preferred term",
           "term": "Procedure by method"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "åtgärd, indelning efter metod",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Procedure by method (procedure)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Procedure by method",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "1290126002",
       "display": "Drug therapy with explicit context",
+      "displaySv": "läkemedelsbehandling som rör specifikt sammanhang",
       "parents": [
         "129125009"
       ],
@@ -257,11 +423,29 @@
           "kind": "Preferred term",
           "term": "Drug therapy with explicit context"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "läkemedelsbehandling som rör specifikt sammanhang",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Drug therapy with explicit context (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Drug therapy with explicit context",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "129125009",
       "display": "Procedure with explicit context",
+      "displaySv": "åtgärd som rör specifikt sammanhang",
       "parents": [
         "243796009"
       ],
@@ -279,11 +463,34 @@
           "kind": "Synonym",
           "term": "Context-dependent procedure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "åtgärd som rör specifikt sammanhang",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Procedure with explicit context (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Procedure with explicit context",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Context-dependent procedure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "138875005",
       "display": "SNOMED CT Concept",
+      "displaySv": "Snomed CT-begrepp",
       "parents": [],
       "inactive": false,
       "descriptions": [
@@ -307,11 +514,44 @@
           "kind": "Synonym",
           "term": "SNOMED CT has been created by combining SNOMED RT and a computer-based nomenclature and classification known as Read Codes Version 3, which was created on behalf of the U.K. Department of Health."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "Snomed CT-begrepp",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "SNOMED CT Concept (SNOMED RT+CTV3)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "SNOMED CT Concept",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "© 2002-2026 International Health Terminology Standards Development Organisation (IHTSDO). All rights reserved. SNOMED CT®, was originally created by The College of American Pathologists. \"SNOMED\" and \"SNOMED CT\" are registered trademarks of the IHTSDO.",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "SNOMED Clinical Terms version: 20260201 [R] (February 2026 Release)",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "SNOMED CT has been created by combining SNOMED RT and a computer-based nomenclature and classification known as Read Codes Version 3, which was created on behalf of the U.K. Department of Health.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "14657009",
       "display": "Established diagnosis",
+      "displaySv": "fastställd diagnos",
       "parents": [
         "106229004"
       ],
@@ -333,11 +573,39 @@
           "kind": "Synonym",
           "term": "Established diagnosis (contextual qualifier)"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "fastställd diagnos",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Established diagnosis (contextual qualifier) (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Established diagnosis",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "DX",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Established diagnosis (contextual qualifier)",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "14734007",
       "display": "Administrative procedure",
+      "displaySv": "administrativ åtgärd",
       "parents": [
         "71388002"
       ],
@@ -359,11 +627,39 @@
           "kind": "Definition",
           "term": "Procedure related to the administrative aspects of health care, including admission, discharge, transfer, disposition, referral, business, legal, financial, quality review, peer review, data reporting, notification, and so forth"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "administrativ åtgärd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Administrative procedure (procedure)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Administrative procedure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Administrative procedures",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "Procedure related to the administrative aspects of health care, including admission, discharge, transfer, disposition, referral, business, legal, financial, quality review, peer review, data reporting, notification, and so forth",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "148006",
       "display": "Preliminary diagnosis",
+      "displaySv": "preliminär diagnos",
       "parents": [
         "106229004"
       ],
@@ -393,11 +689,49 @@
           "kind": "Synonym",
           "term": "Temporary diagnosis"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "preliminär diagnos",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Preliminary diagnosis (contextual qualifier) (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Preliminary diagnosis",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "PDX",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Preliminary diagnosis (contextual qualifier)",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Provisional diagnosis",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Temporary diagnosis",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "15240007",
       "display": "Current",
+      "displaySv": "aktuell",
       "parents": [
         "410512000"
       ],
@@ -415,11 +749,34 @@
           "kind": "Synonym",
           "term": "Currently"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "aktuell",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Current (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Current",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Currently",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "16206004",
       "display": "Oxygen delivery",
+      "displaySv": "syretransport",
       "parents": [
         "364392006"
       ],
@@ -441,11 +798,39 @@
           "kind": "Synonym",
           "term": "Oxygen flux"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "syretransport",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Oxygen delivery (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Oxygen delivery",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "DO2 - Oxygen delivery",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Oxygen flux",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "182849000",
       "display": "No drug therapy prescribed",
+      "displaySv": "ingen läkemedelsbehandling förskriven",
       "parents": [
         "416237000"
       ],
@@ -459,11 +844,29 @@
           "kind": "Preferred term",
           "term": "No drug therapy prescribed"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "ingen läkemedelsbehandling förskriven",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "No drug therapy prescribed (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "No drug therapy prescribed",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "225756002",
       "display": "Every four hours",
+      "displaySv": "var fjärde timme",
       "parents": [
         "307467005"
       ],
@@ -493,11 +896,49 @@
           "kind": "Synonym",
           "term": "qqh - quarta quaque hora"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "var fjärde timme",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Every four hours (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Every four hours",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Every 4 hours",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Four hourly",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "q4h - Every four hours",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "qqh - quarta quaque hora",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "225761000",
       "display": "As required",
+      "displaySv": "på begäran",
       "parents": [
         "307485003"
       ],
@@ -527,11 +968,49 @@
           "kind": "Synonym",
           "term": "When required"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "på begäran",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "As required (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "As required",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "PRN",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "PRN - As required",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "prn - When required",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "When required",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "243796009",
       "display": "Situation with explicit context",
+      "displaySv": "omständighet som rör visst sammanhang",
       "parents": [
         "138875005"
       ],
@@ -553,11 +1032,39 @@
           "kind": "Synonym",
           "term": "Context-dependent category"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "omständighet som rör visst sammanhang",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Situation with explicit context (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Situation with explicit context",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Context-dependent categories",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Context-dependent category",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "243814003",
       "display": "Interpretation of findings",
+      "displaySv": "tolkning av fynd",
       "parents": [
         "363787002"
       ],
@@ -571,11 +1078,29 @@
           "kind": "Preferred term",
           "term": "Interpretation of findings"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "tolkning av fynd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Interpretation of findings (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Interpretation of findings",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "246061005",
       "display": "Attribute",
+      "displaySv": "attribut",
       "parents": [
         "106237007"
       ],
@@ -589,11 +1114,29 @@
           "kind": "Preferred term",
           "term": "Attribute"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "attribut",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Attribute (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Attribute",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "246153002",
       "display": "Type of cuff",
+      "displaySv": "typ av kuff",
       "parents": [
         "410657003"
       ],
@@ -611,11 +1154,34 @@
           "kind": "Synonym",
           "term": "Cuff type"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "typ av kuff",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Type of cuff (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Type of cuff",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Cuff type",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "246188002",
       "display": "Finding",
+      "displaySv": "Finding",
       "parents": [],
       "inactive": true,
       "descriptions": [
@@ -627,11 +1193,29 @@
           "kind": "Preferred term",
           "term": "Finding"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "Finding",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Finding (finding)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Finding",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "246205007",
       "display": "Quantity",
+      "displaySv": "kvantitet",
       "parents": [
         "246445000"
       ],
@@ -649,11 +1233,34 @@
           "kind": "Synonym",
           "term": "Amount"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kvantitet",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Quantity (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Quantity",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Amount",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "246445000",
       "display": "Measure",
+      "displaySv": "Measure",
       "parents": [
         "408739003"
       ],
@@ -667,11 +1274,29 @@
           "kind": "Preferred term",
           "term": "Measure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "Measure",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Measure (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Measure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "246464006",
       "display": "Function",
+      "displaySv": "kroppsfunktion",
       "parents": [
         "363787002"
       ],
@@ -689,11 +1314,34 @@
           "kind": "Definition",
           "term": "Any function or property that is not mainly morphologic or structural, including both measurable and observable features and physiologic actions"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kroppsfunktion",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Function (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Function",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "Any function or property that is not mainly morphologic or structural, including both measurable and observable features and physiologic actions",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "248326004",
       "display": "Body measure",
+      "displaySv": "kroppsmått",
       "parents": [
         "363789004"
       ],
@@ -711,11 +1359,34 @@
           "kind": "Synonym",
           "term": "Body measurements"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kroppsmått",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Body measure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Body measure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Body measurements",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "252059006",
       "display": "Vascular measure",
+      "displaySv": "vaskulärt mått",
       "parents": [
         "364087003",
         "310611001"
@@ -734,11 +1405,34 @@
           "kind": "Synonym",
           "term": "Vascular measurements"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "vaskulärt mått",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Vascular measure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Vascular measure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Vascular measurements",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "257434000",
       "display": "Gas analyzer",
+      "displaySv": "gasanalysinstrument",
       "parents": [
         "30234008"
       ],
@@ -756,11 +1450,34 @@
           "kind": "Preferred term",
           "term": "Gas analyzer"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "gasanalysinstrument",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Gas analyzer (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Gas analyser",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Gas analyzer",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "258680008",
       "display": "Unit of mass",
+      "displaySv": "enhet för massa",
       "parents": [
         "767524001"
       ],
@@ -774,11 +1491,29 @@
           "kind": "Preferred term",
           "term": "Unit of mass"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "enhet för massa",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Unit of mass (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Unit of mass",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "258681007",
       "display": "SI unit of mass",
+      "displaySv": "SI-enhet för massa",
       "parents": [
         "258680008"
       ],
@@ -796,11 +1531,34 @@
           "kind": "Synonym",
           "term": "International System of Units unit of mass"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "SI-enhet för massa",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "International System of Units unit of mass (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "SI unit of mass",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "International System of Units unit of mass",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "260548002",
       "display": "Oral",
+      "displaySv": "oral",
       "parents": [],
       "inactive": true,
       "descriptions": [
@@ -816,11 +1574,34 @@
           "kind": "Synonym",
           "term": "PO - Oral"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "oral",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Oral (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Oral",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "PO - Oral",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "260787004",
       "display": "Physical object",
+      "displaySv": "fysiskt objekt",
       "parents": [
         "138875005"
       ],
@@ -850,11 +1631,49 @@
           "kind": "Synonym",
           "term": "Physical objects"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "fysiskt objekt",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Physical object (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Physical object",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Artefact",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Artifact",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Objects",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Physical objects",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "260863009",
       "display": "Temporal relationship",
+      "displaySv": "tidsrelation",
       "parents": [
         "408739003"
       ],
@@ -868,11 +1687,29 @@
           "kind": "Preferred term",
           "term": "Temporal relationship"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "tidsrelation",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Temporal relationship (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Temporal relationship",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "260864003",
       "display": "Frequency",
+      "displaySv": "frekvens",
       "parents": [
         "260863009"
       ],
@@ -886,11 +1723,29 @@
           "kind": "Preferred term",
           "term": "Frequency"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "frekvens",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Frequency (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Frequency",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "261665006",
       "display": "Unknown",
+      "displaySv": "okänd",
       "parents": [
         "410514004"
       ],
@@ -904,18 +1759,38 @@
           "kind": "Preferred term",
           "term": "Unknown"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "okänd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Unknown (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Unknown",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "261771004",
       "display": "Date of expiry (observable entity)",
+      "displaySv": "Date of expiry (observable entity)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "266710000",
       "display": "Drugs not taken/completed",
+      "displaySv": "inte tagit läkemedel eller läkemedelsbehandling inte fullföljd",
       "parents": [
         "1290126002"
       ],
@@ -929,11 +1804,29 @@
           "kind": "Preferred term",
           "term": "Drugs not taken/completed"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "inte tagit läkemedel eller läkemedelsbehandling inte fullföljd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Drugs not taken/completed (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Drugs not taken/completed",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "271649006",
       "display": "Systolic blood pressure",
+      "displaySv": "systoliskt blodtryck",
       "parents": [
         "252059006",
         "75367002"
@@ -952,11 +1845,34 @@
           "kind": "Synonym",
           "term": "SAP - Systolic arterial pressure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "systoliskt blodtryck",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Systolic blood pressure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Systolic blood pressure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "SAP - Systolic arterial pressure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "271650006",
       "display": "Diastolic blood pressure",
+      "displaySv": "diastoliskt blodtryck",
       "parents": [
         "252059006",
         "75367002"
@@ -975,11 +1891,34 @@
           "kind": "Synonym",
           "term": "DBP - diastolic blood pressure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "diastoliskt blodtryck",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Diastolic blood pressure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Diastolic blood pressure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "DBP - diastolic blood pressure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "272099008",
       "display": "Descriptor",
+      "displaySv": "deskriptor",
       "parents": [
         "362981000"
       ],
@@ -993,11 +1932,29 @@
           "kind": "Preferred term",
           "term": "Descriptor"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "deskriptor",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Descriptor (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Descriptor",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "272103003",
       "display": "Time patterns",
+      "displaySv": "tidsmönster",
       "parents": [
         "272099008"
       ],
@@ -1011,11 +1968,29 @@
           "kind": "Preferred term",
           "term": "Time patterns"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "tidsmönster",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Time patterns (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Time patterns",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "272123002",
       "display": "Frequencies",
+      "displaySv": "frekvenser",
       "parents": [
         "272103003"
       ],
@@ -1029,18 +2004,38 @@
           "kind": "Preferred term",
           "term": "Frequencies"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "frekvenser",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Frequencies (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Frequencies",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "272123003",
       "display": "Action frequency (qualifier value)",
+      "displaySv": "Action frequency (qualifier value)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "272181003",
       "display": "Clinical equipment and/or device",
+      "displaySv": "klinisk utrustning och/eller kliniska hjälpmedel",
       "parents": [
         "49062001"
       ],
@@ -1058,11 +2053,34 @@
           "kind": "Synonym",
           "term": "Clinical equipment and devices"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "klinisk utrustning och/eller kliniska hjälpmedel",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Clinical equipment and/or device (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Clinical equipment and/or device",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Clinical equipment and devices",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "277923006",
       "display": "Pulse oximetry waveform",
+      "displaySv": "pulsoximetrikurva",
       "parents": [
         "364681001"
       ],
@@ -1076,11 +2094,29 @@
           "kind": "Preferred term",
           "term": "Pulse oximetry waveform"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "pulsoximetrikurva",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Pulse oximetry waveform (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Pulse oximetry waveform",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "281586009",
       "display": "Special atomic mapping values",
+      "displaySv": "speciella detaljvärden",
       "parents": [
         "362981000"
       ],
@@ -1094,11 +2130,29 @@
           "kind": "Preferred term",
           "term": "Special atomic mapping values"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "speciella detaljvärden",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Special atomic mapping values (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Special atomic mapping values",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "282291009",
       "display": "Diagnosis interpretation",
+      "displaySv": "tolkning av diagnos",
       "parents": [
         "243814003"
       ],
@@ -1112,18 +2166,38 @@
           "kind": "Preferred term",
           "term": "Diagnosis interpretation"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "tolkning av diagnos",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Diagnosis interpretation (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Diagnosis interpretation",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "284005007",
       "display": "Route of administration value (qualifier value)",
+      "displaySv": "Route of administration value (qualifier value)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "284009009",
       "display": "Route of administration value",
+      "displaySv": "värde för administreringsväg",
       "parents": [
         "362981000"
       ],
@@ -1145,11 +2219,39 @@
           "kind": "Definition",
           "term": "The set of values for route of administration. For medicinal products these values are associated with the action of administration."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "värde för administreringsväg",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Route of administration value (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Route of administration value",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Route of administration values",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "The set of values for route of administration. For medicinal products these values are associated with the action of administration.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "288524001",
       "display": "Courses",
+      "displaySv": "förlopp",
       "parents": [
         "272103003",
         "303102005"
@@ -1164,11 +2266,29 @@
           "kind": "Preferred term",
           "term": "Courses"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "förlopp",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Courses (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Courses",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "288526004",
       "display": "Episodicities",
+      "displaySv": "episodiskt tidsmönster",
       "parents": [
         "272103003",
         "303102005"
@@ -1183,11 +2303,29 @@
           "kind": "Preferred term",
           "term": "Episodicities"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "episodiskt tidsmönster",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Episodicities (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Episodicities",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "288529006",
       "display": "Context values",
+      "displaySv": "kontextvärden",
       "parents": [
         "362981000"
       ],
@@ -1201,11 +2339,29 @@
           "kind": "Preferred term",
           "term": "Context values"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kontextvärden",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Context values (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Context values",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "30234008",
       "display": "Medical laboratory analyzer",
+      "displaySv": "analysinstrumet för medicinskt laboratorium",
       "parents": [
         "80617005"
       ],
@@ -1231,11 +2387,44 @@
           "kind": "Synonym",
           "term": "Medical laboratory analyzer, device"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "analysinstrumet för medicinskt laboratorium",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Medical laboratory analyzer, device (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Medical laboratory analyser",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Medical laboratory analyzer",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Medical laboratory analyser, device",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Medical laboratory analyzer, device",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "303102005",
       "display": "Special disorder atoms",
+      "displaySv": "karakteristiska värden för sjukdom",
       "parents": [
         "281586009"
       ],
@@ -1249,11 +2438,29 @@
           "kind": "Preferred term",
           "term": "Special disorder atoms"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "karakteristiska värden för sjukdom",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Special disorder atoms (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Special disorder atoms",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "303607000",
       "display": "Biomedical equipment",
+      "displaySv": "biomedicinsk utrustning",
       "parents": [
         "272181003"
       ],
@@ -1275,11 +2482,39 @@
           "kind": "Synonym",
           "term": "Medical equipment"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "biomedicinsk utrustning",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Biomedical equipment (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Biomedical equipment",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Clinical equipment",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Medical equipment",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "304252001",
       "display": "For resuscitation",
+      "displaySv": "återupplivning aktuell",
       "parents": [
         "365870005"
       ],
@@ -1297,11 +2532,34 @@
           "kind": "Synonym",
           "term": "Resuscitate"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "återupplivning aktuell",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "For resuscitation (finding)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "For resuscitation",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Resuscitate",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "304253006",
       "display": "Not for resuscitation",
+      "displaySv": "återupplivning inte aktuell",
       "parents": [
         "365870005"
       ],
@@ -1331,11 +2589,49 @@
           "kind": "Synonym",
           "term": "Do not resuscitate status"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "återupplivning inte aktuell",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Not for resuscitation (finding)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Not for resuscitation",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "DNAR - do not attempt resuscitation",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "DNR - do not resuscitate",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Do not resuscitate",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Do not resuscitate status",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "307430002",
       "display": "Regular frequency",
+      "displaySv": "regelbunden frekvens",
       "parents": [
         "272123002"
       ],
@@ -1349,11 +2645,29 @@
           "kind": "Preferred term",
           "term": "Regular frequency"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "regelbunden frekvens",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Regular frequency (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Regular frequency",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "307431003",
       "display": "Frequency per unit time",
+      "displaySv": "frekvens per tidsenhet",
       "parents": [
         "307430002"
       ],
@@ -1367,11 +2681,29 @@
           "kind": "Preferred term",
           "term": "Frequency per unit time"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "frekvens per tidsenhet",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Frequency per unit time (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Frequency per unit time",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "307438009",
       "display": "Frequency per day",
+      "displaySv": "frekvens per dygn",
       "parents": [
         "307431003"
       ],
@@ -1385,11 +2717,29 @@
           "kind": "Preferred term",
           "term": "Frequency per day"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "frekvens per dygn",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Frequency per day (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Frequency per day",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "307439001",
       "display": "Four times daily",
+      "displaySv": "fyra gånger per dygn",
       "parents": [
         "307438009"
       ],
@@ -1419,11 +2769,49 @@
           "kind": "Synonym",
           "term": "qid - Four times daily"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "fyra gånger per dygn",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Four times daily (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Four times daily",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Four times a day",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "qds - Four times daily",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "qds - quater die sumendus",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "qid - Four times daily",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "307459002",
       "display": "Frequency interval",
+      "displaySv": "frekvensintervall",
       "parents": [
         "307430002"
       ],
@@ -1441,11 +2829,34 @@
           "kind": "Synonym",
           "term": "Periodicity"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "frekvensintervall",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Frequency interval (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Frequency interval",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Periodicity",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "307467005",
       "display": "Intervals of hours",
+      "displaySv": "timintervaller",
       "parents": [
         "307459002"
       ],
@@ -1459,11 +2870,29 @@
           "kind": "Preferred term",
           "term": "Intervals of hours"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "timintervaller",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Intervals of hours (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Intervals of hours",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "307485003",
       "display": "Irregular frequency",
+      "displaySv": "oregelbunden frekvens",
       "parents": [
         "272123002"
       ],
@@ -1477,11 +2906,29 @@
           "kind": "Preferred term",
           "term": "Irregular frequency"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "oregelbunden frekvens",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Irregular frequency (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Irregular frequency",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "310611001",
       "display": "Cardiovascular measure",
+      "displaySv": "kardiovaskulärt mått",
       "parents": [
         "364066008"
       ],
@@ -1503,11 +2950,39 @@
           "kind": "Synonym",
           "term": "Cardiovascular measurement - observation"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kardiovaskulärt mått",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Cardiovascular measure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Cardiovascular measure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Cardiovascular measurement",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Cardiovascular measurement - observation",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "362981000",
       "display": "Qualifier value",
+      "displaySv": "bestämningsvärde",
       "parents": [
         "138875005"
       ],
@@ -1521,11 +2996,29 @@
           "kind": "Preferred term",
           "term": "Qualifier value"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "bestämningsvärde",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Qualifier value (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Qualifier value",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "363679005",
       "display": "Imaging",
+      "displaySv": "bilddiagnostik",
       "parents": [
         "386053000"
       ],
@@ -1543,11 +3036,39 @@
           "kind": "Synonym",
           "term": "Clinical imaging"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "bilddiagnostik",
+          "lang": "sv"
+        },
+        {
+          "kind": "Definition",
+          "term": "Undersökning där man med hjälp av bildgivande morfologiska och funktionella metoder diagnostiserar och behandlar sjukdom.",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Imaging (procedure)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Imaging",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Clinical imaging",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "363787002",
       "display": "Observable entity",
+      "displaySv": "observerbar företeelse",
       "parents": [
         "138875005"
       ],
@@ -1561,11 +3082,29 @@
           "kind": "Preferred term",
           "term": "Observable entity"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observerbar företeelse",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Observable entity (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Observable entity",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "363788007",
       "display": "Clinical history/examination observable",
+      "displaySv": "observabel som rör anamnes eller undersökning",
       "parents": [
         "363787002"
       ],
@@ -1579,11 +3118,29 @@
           "kind": "Preferred term",
           "term": "Clinical history/examination observable"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observabel som rör anamnes eller undersökning",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Clinical history/examination observable (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Clinical history/examination observable",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "363789004",
       "display": "General characteristic of patient",
+      "displaySv": "allmän egenskap hos patient",
       "parents": [
         "363788007"
       ],
@@ -1597,11 +3154,29 @@
           "kind": "Preferred term",
           "term": "General characteristic of patient"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "allmän egenskap hos patient",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "General characteristic of patient (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "General characteristic of patient",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364048003",
       "display": "Respiratory observable",
+      "displaySv": "observabel som rör andningen",
       "parents": [
         "363788007"
       ],
@@ -1615,11 +3190,29 @@
           "kind": "Preferred term",
           "term": "Respiratory observable"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observabel som rör andningen",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Respiratory observable (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Respiratory observable",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364066008",
       "display": "Cardiovascular observable",
+      "displaySv": "kardiovaskulär observabel",
       "parents": [
         "363788007"
       ],
@@ -1633,11 +3226,29 @@
           "kind": "Preferred term",
           "term": "Cardiovascular observable"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kardiovaskulär observabel",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Cardiovascular observable (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Cardiovascular observable",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364072008",
       "display": "Cardiac feature",
+      "displaySv": "särdrag hos hjärtat",
       "parents": [
         "414236006",
         "364066008"
@@ -1652,11 +3263,29 @@
           "kind": "Preferred term",
           "term": "Cardiac feature"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "särdrag hos hjärtat",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Cardiac feature (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Cardiac feature",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364075005",
       "display": "Heart rate",
+      "displaySv": "hjärtfrekvens",
       "parents": [
         "364072008",
         "310611001"
@@ -1675,11 +3304,34 @@
           "kind": "Synonym",
           "term": "Cardiac rate"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "hjärtfrekvens",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Heart rate (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Heart rate",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Cardiac rate",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364087003",
       "display": "Blood vessel feature",
+      "displaySv": "särdrag hos blodkärl",
       "parents": [
         "364066008"
       ],
@@ -1693,11 +3345,29 @@
           "kind": "Preferred term",
           "term": "Blood vessel feature"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "särdrag hos blodkärl",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Blood vessel feature (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Blood vessel feature",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364090009",
       "display": "Systemic arterial pressure",
+      "displaySv": "systemiskt artärtryck",
       "parents": [
         "386536003",
         "386534000"
@@ -1716,11 +3386,34 @@
           "kind": "Synonym",
           "term": "SAP - Systemic arterial pressure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "systemiskt artärtryck",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Systemic arterial pressure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Systemic arterial pressure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "SAP - Systemic arterial pressure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364392006",
       "display": "Metabolic observable",
+      "displaySv": "observabel som rör metabolismen",
       "parents": [
         "363788007"
       ],
@@ -1734,11 +3427,29 @@
           "kind": "Preferred term",
           "term": "Metabolic observable"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observabel som rör metabolismen",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Metabolic observable (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Metabolic observable",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364393001",
       "display": "Nutritional observable",
+      "displaySv": "observabel som rör nutrition",
       "parents": [
         "363788007"
       ],
@@ -1752,11 +3463,29 @@
           "kind": "Preferred term",
           "term": "Nutritional observable"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observabel som rör nutrition",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Nutritional observable (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Nutritional observable",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364676005",
       "display": "Anesthetic observable",
+      "displaySv": "observabel som rör anestesi",
       "parents": [
         "416342005"
       ],
@@ -1774,11 +3503,34 @@
           "kind": "Preferred term",
           "term": "Anesthetic observable"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observabel som rör anestesi",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Anesthetic observable (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Anaesthetic observable",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Anesthetic observable",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "364681001",
       "display": "Waveform observable",
+      "displaySv": "observabel som rör kurva",
       "parents": [
         "364676005"
       ],
@@ -1792,11 +3544,29 @@
           "kind": "Preferred term",
           "term": "Waveform observable"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observabel som rör kurva",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Waveform observable (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Waveform observable",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "365870005",
       "display": "Finding of resuscitation status",
+      "displaySv": "fynd som rör återupplivningsstatus",
       "parents": [
         "118223001"
       ],
@@ -1810,11 +3580,29 @@
           "kind": "Preferred term",
           "term": "Finding of resuscitation status"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "fynd som rör återupplivningsstatus",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Finding of resuscitation status (finding)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Finding of resuscitation status",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "36692007",
       "display": "Known",
+      "displaySv": "känd",
       "parents": [
         "410514004"
       ],
@@ -1828,11 +3616,29 @@
           "kind": "Preferred term",
           "term": "Known"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "känd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Known (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Known",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "373873005",
       "display": "Pharmaceutical / biologic product",
+      "displaySv": "farmaceutisk eller biologisk produkt",
       "parents": [
         "138875005"
       ],
@@ -1846,18 +3652,38 @@
           "kind": "Preferred term",
           "term": "Pharmaceutical / biologic product"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "farmaceutisk eller biologisk produkt",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Pharmaceutical / biologic product (product)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Pharmaceutical / biologic product",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "373873007",
       "display": "Pharmaceutical / biologic product (product)",
+      "displaySv": "Pharmaceutical / biologic product (product)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "385055001",
       "display": "Tablet",
+      "displaySv": "tablett",
       "parents": [
         "421378002"
       ],
@@ -1875,11 +3701,34 @@
           "kind": "Definition",
           "term": "A solid single-dose preparation obtained by compressing uniform volumes of particulate solids or by extrusion or moulding. Tablets may be single layer tablets resulting from a single compression of particles and or multilayer tablets consisting of concentric or parallel layers obtained by successive compressions of particles of different composition."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "tablett",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Tablet (basic dose form)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Tablet",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "A solid single-dose preparation obtained by compressing uniform volumes of particulate solids or by extrusion or moulding. Tablets may be single layer tablets resulting from a single compression of particles and or multilayer tablets consisting of concentric or parallel layers obtained by successive compressions of particles of different composition.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "386053000",
       "display": "Evaluation procedure",
+      "displaySv": "utvärdering",
       "parents": [
         "128927009"
       ],
@@ -1905,11 +3754,49 @@
           "kind": "Definition",
           "term": "Determination of a value, conclusion, or inference by evaluating evidence"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "bedömning",
+          "lang": "sv"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "utvärdering",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Evaluation procedure (procedure)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Evaluation procedure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Assessment",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Investigations",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "Determination of a value, conclusion, or inference by evaluating evidence.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "386534000",
       "display": "Arterial blood pressure",
+      "displaySv": "arteriellt blodtryck",
       "parents": [
         "252059006",
         "75367002"
@@ -1928,11 +3815,34 @@
           "kind": "Synonym",
           "term": "ABP - Arterial blood pressure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "arteriellt blodtryck",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Arterial blood pressure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Arterial blood pressure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "ABP - Arterial blood pressure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "386536003",
       "display": "Systemic blood pressure",
+      "displaySv": "systemiskt blodtryck",
       "parents": [
         "252059006",
         "75367002"
@@ -1951,11 +3861,34 @@
           "kind": "Synonym",
           "term": "SBP - Systemic blood pressure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "systemiskt blodtryck",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Systemic blood pressure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Systemic blood pressure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "SBP - Systemic blood pressure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "386725007",
       "display": "Body temperature",
+      "displaySv": "kroppstemperatur",
       "parents": [
         "363789004"
       ],
@@ -1977,11 +3910,39 @@
           "kind": "Synonym",
           "term": "BT - Body temperature"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kroppstemperatur",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Body temperature (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Body temperature",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Body temperature - observation",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "BT - Body temperature",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "387713003",
       "display": "Surgical procedure",
+      "displaySv": "kirurgisk åtgärd",
       "parents": [
         "71388002"
       ],
@@ -2015,11 +3976,54 @@
           "kind": "Definition",
           "term": "Intentional, structural alteration of the human body by mechanical, thermal, light-based, electromagnetic, or chemical means, and/or by the incision or destruction of tissues using instruments to cut, burn, vaporize, freeze, suture, probe, or manipulate by closed reductions."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kirurgisk åtgärd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Surgical procedure (procedure)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Surgical procedure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Operation",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Operative procedure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Surgery",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "Intentional, structural alteration of the human body by mechanical, thermal, light-based, electromagnetic, or chemical means, and/or by the incision or destruction of tissues using instruments to cut, burn, vaporise, freeze, suture, probe, or manipulate by closed reductions.",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "Intentional, structural alteration of the human body by mechanical, thermal, light-based, electromagnetic, or chemical means, and/or by the incision or destruction of tissues using instruments to cut, burn, vaporize, freeze, suture, probe, or manipulate by closed reductions.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "396140003",
       "display": "Every eight to twelve hours",
+      "displaySv": "var åttonde till tolfte timme",
       "parents": [
         "307467005"
       ],
@@ -2041,18 +4045,48 @@
           "kind": "Synonym",
           "term": "q8-12hr"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "var åttonde till tolfte timme",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Every eight to twelve hours (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Every eight to twelve hours",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Every 8 to 12 hours",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "q8-12hr",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "397726004",
       "display": "Shelf life (observable entity)",
+      "displaySv": "Shelf life (observable entity)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "404684003",
       "display": "Clinical finding",
+      "displaySv": "kliniskt fynd",
       "parents": [
         "138875005"
       ],
@@ -2066,11 +4100,29 @@
           "kind": "Preferred term",
           "term": "Clinical finding"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kliniskt fynd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Clinical finding (finding)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Clinical finding",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "407559004",
       "display": "Family history unknown",
+      "displaySv": "okänd familjeanamnes",
       "parents": [
         "413350009",
         "57177007"
@@ -2085,11 +4137,29 @@
           "kind": "Preferred term",
           "term": "Family history unknown"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "okänd familjeanamnes",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Family history unknown (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Family history unknown",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "408739003",
       "display": "Unapproved attribute",
+      "displaySv": "ej godkänt attribut",
       "parents": [
         "246061005"
       ],
@@ -2107,11 +4177,34 @@
           "kind": "Synonym",
           "term": "Unapproved attributes"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "ej godkänt attribut",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Unapproved attribute (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Unapproved attribute",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Unapproved attributes",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410510008",
       "display": "Temporal context value",
+      "displaySv": "tidsmässigt kontextvärde",
       "parents": [
         "288529006"
       ],
@@ -2125,11 +4218,29 @@
           "kind": "Preferred term",
           "term": "Temporal context value"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "tidsmässigt kontextvärde",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Temporal context value (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Temporal context value",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410511007",
       "display": "Current or past",
+      "displaySv": "aktuell eller tidigare",
       "parents": [
         "410510008"
       ],
@@ -2147,11 +4258,34 @@
           "kind": "Synonym",
           "term": "Current or past (actual)"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "aktuell eller tidigare",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Current or past (actual) (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Current or past",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Current or past (actual)",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410512000",
       "display": "Current or specified",
+      "displaySv": "aktuell eller specificerad tid",
       "parents": [
         "410511007"
       ],
@@ -2169,11 +4303,34 @@
           "kind": "Synonym",
           "term": "Current or specified time"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "aktuell eller specificerad tid",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Current or specified time (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Current or specified",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Current or specified time",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410513005",
       "display": "Past",
+      "displaySv": "tidigare",
       "parents": [
         "410511007"
       ],
@@ -2191,11 +4348,34 @@
           "kind": "Synonym",
           "term": "In the past"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "tidigare",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "In the past (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Past",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "In the past",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410514004",
       "display": "Finding context value",
+      "displaySv": "kontextvärde avseende fynd",
       "parents": [
         "288529006"
       ],
@@ -2209,11 +4389,29 @@
           "kind": "Preferred term",
           "term": "Finding context value"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "kontextvärde avseende fynd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Finding context value (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Finding context value",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410515003",
       "display": "Known present",
+      "displaySv": "känd förekomst",
       "parents": [
         "36692007"
       ],
@@ -2227,11 +4425,34 @@
           "kind": "Preferred term",
           "term": "Known present"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "känd förekomst",
+          "lang": "sv"
+        },
+        {
+          "kind": "Synonym",
+          "term": "observerad förekomst",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Known present (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Known present",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410516002",
       "display": "Known absent",
+      "displaySv": "känt frånvarande",
       "parents": [
         "36692007"
       ],
@@ -2245,11 +4466,29 @@
           "kind": "Preferred term",
           "term": "Known absent"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "känt frånvarande",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Known absent (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Known absent",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410656007",
       "display": "Type",
+      "displaySv": "typ",
       "parents": [
         "118598001"
       ],
@@ -2267,11 +4506,34 @@
           "kind": "Synonym",
           "term": "Type (property)"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "typ",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Type (property) (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Type",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Type (property)",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410657003",
       "display": "Type - attribute",
+      "displaySv": "typ, attribut",
       "parents": [
         "408739003"
       ],
@@ -2289,11 +4551,34 @@
           "kind": "Synonym",
           "term": "Type"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "typ, attribut",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Type (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Type - attribute",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Type",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410680006",
       "display": "Number",
+      "displaySv": "antal",
       "parents": [
         "246205007"
       ],
@@ -2307,11 +4592,29 @@
           "kind": "Preferred term",
           "term": "Number"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "antal",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Number (attribute)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Number",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "410942007",
       "display": "Drug or medicament",
+      "displaySv": "drog eller läkemedel",
       "parents": [
         "105590001"
       ],
@@ -2329,11 +4632,34 @@
           "kind": "Definition",
           "term": "A grouper concept for substances that are used in medicinal products for medical treatment, and also psychoactive substances that have few or no legitimate medical uses or that are not legally available to the person using them."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "drog eller läkemedel",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Drug or medicament (substance)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Drug or medicament",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "A grouper concept for substances that are used in medicinal products for medical treatment, and also psychoactive substances that have few or no legitimate medical uses or that are not legally available to the person using them.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "413350009",
       "display": "Finding with explicit context",
+      "displaySv": "fynd som rör specifikt sammanhang",
       "parents": [
         "243796009"
       ],
@@ -2351,11 +4677,34 @@
           "kind": "Synonym",
           "term": "Context-dependent finding"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "fynd som rör specifikt sammanhang",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Finding with explicit context (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Finding with explicit context",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Context-dependent finding",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "414236006",
       "display": "Feature of anatomical entity",
+      "displaySv": "särdrag hos anatomisk entitet",
       "parents": [
         "414237002"
       ],
@@ -2369,11 +4718,29 @@
           "kind": "Preferred term",
           "term": "Feature of anatomical entity"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "särdrag hos anatomisk entitet",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Feature of anatomical entity (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Feature of anatomical entity",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "414237002",
       "display": "Feature of entity",
+      "displaySv": "särdrag hos entitet",
       "parents": [
         "363787002"
       ],
@@ -2391,11 +4758,34 @@
           "kind": "Synonym",
           "term": "Quality of entity"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "särdrag hos entitet",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Feature of entity (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Feature of entity",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Quality of entity",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "416237000",
       "display": "Procedure not done",
+      "displaySv": "åtgärd inte utförd",
       "parents": [
         "129125009"
       ],
@@ -2413,11 +4803,34 @@
           "kind": "Synonym",
           "term": "Procedure not carried out"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "åtgärd inte utförd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Procedure not done (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Procedure not done",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Procedure not carried out",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "416342005",
       "display": "Procedure related observable",
+      "displaySv": "observabel som rör åtgärd",
       "parents": [
         "363788007"
       ],
@@ -2431,11 +4844,29 @@
           "kind": "Preferred term",
           "term": "Procedure related observable"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observabel som rör åtgärd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Procedure related observable (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Procedure related observable",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "418799008",
       "display": "Finding reported by subject or history provider",
+      "displaySv": "fynd som meddelats av patient eller tredje person",
       "parents": [
         "404684003"
       ],
@@ -2449,25 +4880,47 @@
           "kind": "Preferred term",
           "term": "Finding reported by subject or history provider"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "fynd som meddelats av patient eller tredje person",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Finding reported by subject or history provider (finding)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Finding reported by subject or history provider",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "419515004",
       "display": "Therapeutic good (product)",
+      "displaySv": "Therapeutic good (product)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "420891004",
       "display": "Batch number (attribute)",
+      "displaySv": "Batch number (attribute)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "421378002",
       "display": "Solid dose form",
+      "displaySv": "fast läkemedelsform",
       "parents": [
         "736478001"
       ],
@@ -2489,11 +4942,39 @@
           "kind": "Definition",
           "term": "A dose form that displays properties of a solid."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "fast läkemedelsform",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Basic dose form with solid state of matter (basic dose form)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Solid dose form",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Basic dose form with solid state of matter",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "A dose form that displays properties of a solid.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "422135004",
       "display": "As directed for",
+      "displaySv": "enligt föreskrift",
       "parents": [
         "307485003"
       ],
@@ -2507,25 +4988,47 @@
           "kind": "Preferred term",
           "term": "As directed for"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "enligt föreskrift",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "As directed for (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "As directed for",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "422472007",
       "display": "Expiry date (attribute)",
+      "displaySv": "Expiry date (attribute)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "428191000124101",
       "display": "No current prescription for medication (situation)",
+      "displaySv": "No current prescription for medication (situation)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "431314004",
       "display": "Peripheral oxygen saturation",
+      "displaySv": "perifer syremättnad",
       "parents": [
         "103228002"
       ],
@@ -2543,11 +5046,34 @@
           "kind": "Synonym",
           "term": "SpO2 - saturation of peripheral oxygen"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "perifer syremättnad",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Peripheral oxygen saturation (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Peripheral oxygen saturation",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "SpO2 - saturation of peripheral oxygen",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "439401001",
       "display": "Diagnosis",
+      "displaySv": "diagnos",
       "parents": [
         "243814003"
       ],
@@ -2561,11 +5087,29 @@
           "kind": "Preferred term",
           "term": "Diagnosis"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "diagnos",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Diagnosis (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Diagnosis",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "444981005",
       "display": "Resting heart rate",
+      "displaySv": "hjärtfrekvens i vila",
       "parents": [
         "364075005"
       ],
@@ -2579,11 +5123,29 @@
           "kind": "Preferred term",
           "term": "Resting heart rate"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "hjärtfrekvens i vila",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Resting heart rate (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Resting heart rate",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "445755006",
       "display": "Intravascular route",
+      "displaySv": "intravaskulärt",
       "parents": [
         "284009009"
       ],
@@ -2601,18 +5163,43 @@
           "kind": "Definition",
           "term": "A route that begins with the vascular system."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "intravaskulärt",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Intravascular route (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Intravascular route",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "A route that begins with the vascular system.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "446134003",
       "display": "Evaluation of lot number (procedure)",
+      "displaySv": "Evaluation of lot number (procedure)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "448703006",
       "display": "Pulse oximeter",
+      "displaySv": "pulsoximeter",
       "parents": [
         "59181002"
       ],
@@ -2638,11 +5225,44 @@
           "kind": "Synonym",
           "term": "SpO2 oxygen saturation monitor"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "pulsoximeter",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Pulse oximeter (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Pulse oximeter",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Oxygen saturation analyser",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Oxygen saturation analyzer",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "SpO2 oxygen saturation monitor",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "47625008",
       "display": "Intravenous route",
+      "displaySv": "i ven",
       "parents": [
         "445755006"
       ],
@@ -2672,11 +5292,54 @@
           "kind": "Definition",
           "term": "An intravascular route that begins within a vein."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "i ven",
+          "lang": "sv"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "intravenöst",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Intravenous route (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Intravenous route",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Intravenous use",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "IV route",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "IV use",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "An intravascular route that begins within a vein.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "49062001",
       "display": "Device",
+      "displaySv": "utrustning",
       "parents": [
         "260787004"
       ],
@@ -2690,11 +5353,29 @@
           "kind": "Preferred term",
           "term": "Device"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "utrustning",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Device (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Device",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "52893008",
       "display": "Blood gas/pH analyzer",
+      "displaySv": "blodgasapparat",
       "parents": [
         "257434000"
       ],
@@ -2720,11 +5401,54 @@
           "kind": "Synonym",
           "term": "Blood gas/pH analyzer, device"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "blodgasapparat",
+          "lang": "sv"
+        },
+        {
+          "kind": "Synonym",
+          "term": "analysinstrument för blodgas eller pH",
+          "lang": "sv"
+        },
+        {
+          "kind": "Synonym",
+          "term": "blodgasanalysator",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Blood gas/pH analyzer, device (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Blood gas/pH analyser",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Blood gas/pH analyzer",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Blood gas/pH analyser, device",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Blood gas/pH analyzer, device",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "5558000",
       "display": "Working diagnosis",
+      "displaySv": "arbetsdiagnos",
       "parents": [
         "106229004"
       ],
@@ -2746,18 +5470,48 @@
           "kind": "Synonym",
           "term": "Working diagnosis (contextual qualifier)"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "arbetsdiagnos",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Working diagnosis (contextual qualifier) (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Working diagnosis",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "WD",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Working diagnosis (contextual qualifier)",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "56241000179103",
       "display": "PRN administration (procedure)",
+      "displaySv": "PRN administration (procedure)",
       "parents": [],
       "inactive": false,
-      "descriptions": []
+      "descriptions": [],
+      "descriptionsSv": []
     },
     {
       "code": "57177007",
       "display": "Family history with explicit context",
+      "displaySv": "familjeanamnes",
       "parents": [
         "243796009"
       ],
@@ -2779,11 +5533,39 @@
           "kind": "Synonym",
           "term": "FH - family history"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "familjeanamnes",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Family history with explicit context (situation)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Family history with explicit context",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Family history of",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "FH - family history",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "59181002",
       "display": "Oxygen analyzer",
+      "displaySv": "analysinstrument för syre",
       "parents": [
         "52893008"
       ],
@@ -2813,11 +5595,49 @@
           "kind": "Synonym",
           "term": "Oxygen analyzer, device"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "analysinstrument för syre",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Oxygen analyzer, device (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Oxygen analyser",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Oxygen analyzer",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Oximeter",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Oxygen analyser, device",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Oxygen analyzer, device",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "60621009",
       "display": "Body mass index",
+      "displaySv": "BMI",
       "parents": [
         "87276001",
         "248326004"
@@ -2844,11 +5664,54 @@
           "kind": "Synonym",
           "term": "Weight: body mass"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "BMI",
+          "lang": "sv"
+        },
+        {
+          "kind": "Synonym",
+          "term": "BMI (body mass index)",
+          "lang": "sv"
+        },
+        {
+          "kind": "Synonym",
+          "term": "kroppsmasseindex",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Body mass index (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Body mass index",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "BMI - Body mass index",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Quetelet index",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Weight: body mass",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "64572001",
       "display": "Disease",
+      "displaySv": "sjukdom och/eller annat avvikande tillstånd",
       "parents": [
         "404684003"
       ],
@@ -2882,11 +5745,54 @@
           "kind": "Synonym",
           "term": "Syndrome"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "sjukdom och/eller annat avvikande tillstånd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Disease (disorder)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Disease",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Clinical disease AND/OR syndrome",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Diseases",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Disorder",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Disorders",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Syndrome",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "70232002",
       "display": "Frequent",
+      "displaySv": "frekvent",
       "parents": [
         "272123002",
         "7389001"
@@ -2909,11 +5815,39 @@
           "kind": "Synonym",
           "term": "Often"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "frekvent",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Frequent (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Frequent",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Frequently",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Often",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "71388002",
       "display": "Procedure",
+      "displaySv": "åtgärd",
       "parents": [
         "138875005"
       ],
@@ -2927,11 +5861,29 @@
           "kind": "Preferred term",
           "term": "Procedure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "åtgärd",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Procedure (procedure)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Procedure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "736015003",
       "display": "Oxygenation observable",
+      "displaySv": "observabel som rör syresättning",
       "parents": [
         "364048003",
         "364676005"
@@ -2950,11 +5902,39 @@
           "kind": "Synonym",
           "term": "Observable related to oxygenation status"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "observabel som rör syresättning",
+          "lang": "sv"
+        },
+        {
+          "kind": "Synonym",
+          "term": "observabel som rör syrsättning",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Observable related to oxygenation status (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Oxygenation observable",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Observable related to oxygenation status",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "736478001",
       "display": "Basic dose form",
+      "displaySv": "standardläkemedelsform",
       "parents": [
         "362981000"
       ],
@@ -2968,11 +5948,29 @@
           "kind": "Preferred term",
           "term": "Basic dose form"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "standardläkemedelsform",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Basic dose form (basic dose form)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Basic dose form",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "736479009",
       "display": "Dose form intended site",
+      "displaySv": "avsett administrationsställe för läkemedelsform",
       "parents": [
         "362981000"
       ],
@@ -2990,11 +5988,34 @@
           "kind": "Definition",
           "term": "The set of values for dose form intended site that relate to characteristics associated with a pharmaceutical dose form and do not refer to a precise anatomic location."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "avsett administrationsställe för läkemedelsform",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Dose form intended site (intended site)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Dose form intended site",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "The set of values for dose form intended site that relate to characteristics associated with a pharmaceutical dose form and do not refer to a precise anatomic location.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "736542009",
       "display": "Pharmaceutical dose form",
+      "displaySv": "läkemedelsform",
       "parents": [
         "362981000"
       ],
@@ -3008,11 +6029,29 @@
           "kind": "Preferred term",
           "term": "Pharmaceutical dose form"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "läkemedelsform",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Pharmaceutical dose form (dose form)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Pharmaceutical dose form",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "7389001",
       "display": "Time frame",
+      "displaySv": "tidsbestämning",
       "parents": [
         "362981000"
       ],
@@ -3026,11 +6065,29 @@
           "kind": "Preferred term",
           "term": "Time frame"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "tidsbestämning",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Time frame (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Time frame",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "75367002",
       "display": "Blood pressure",
+      "displaySv": "blodtryck",
       "parents": [
         "310611001"
       ],
@@ -3048,11 +6105,34 @@
           "kind": "Synonym",
           "term": "BP - Blood pressure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "blodtryck",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Blood pressure (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Blood pressure",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "BP - Blood pressure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "763158003",
       "display": "Medicinal product",
+      "displaySv": "läkemedelsprodukt",
       "parents": [
         "373873005"
       ],
@@ -3066,11 +6146,34 @@
           "kind": "Preferred term",
           "term": "Medicinal product"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "läkemedelsprodukt",
+          "lang": "sv"
+        },
+        {
+          "kind": "Synonym",
+          "term": "läkemedel",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Medicinal product (product)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Medicinal product",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "767524001",
       "display": "Unit of measure",
+      "displaySv": "mätenhet",
       "parents": [
         "362981000"
       ],
@@ -3084,11 +6187,29 @@
           "kind": "Preferred term",
           "term": "Unit of measure"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "mätenhet",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Unit of measure (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Unit of measure",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "767525000",
       "display": "Unit",
+      "displaySv": "E",
       "parents": [
         "767524001"
       ],
@@ -3102,11 +6223,34 @@
           "kind": "Preferred term",
           "term": "Unit"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "E",
+          "lang": "sv"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "enhet",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Unit (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Unit",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "781405001",
       "display": "Medicinal product package",
+      "displaySv": "läkemedelsförpackning",
       "parents": [
         "373873005"
       ],
@@ -3124,11 +6268,34 @@
           "kind": "Definition",
           "term": "The abstract representation of a quantified medicinal product as produced by the supplier."
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "läkemedelsförpackning",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Medicinal product package (product)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Medicinal product package",
+          "lang": "en"
+        },
+        {
+          "kind": "Definition",
+          "term": "The abstract representation of a quantified medicinal product as produced by the supplier.",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "80617005",
       "display": "Analyzer",
+      "displaySv": "analysinstrument",
       "parents": [
         "303607000"
       ],
@@ -3154,11 +6321,44 @@
           "kind": "Synonym",
           "term": "Analyzer, device"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "analysinstrument",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Analyzer, device (physical object)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Analyser",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Analyzer",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Analysers",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Analyzer, device",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "8319008",
       "display": "Principal diagnosis",
+      "displaySv": "huvuddiagnos",
       "parents": [
         "106229004"
       ],
@@ -3184,11 +6384,44 @@
           "kind": "Synonym",
           "term": "Principal diagnosis (contextual qualifier)"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "huvuddiagnos",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Principal diagnosis (contextual qualifier) (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Principal diagnosis",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Main diagnosis",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "PR - principal diagnosis",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Principal diagnosis (contextual qualifier)",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "85097005",
       "display": "Secondary diagnosis",
+      "displaySv": "bidiagnos",
       "parents": [
         "106229004"
       ],
@@ -3210,11 +6443,39 @@
           "kind": "Synonym",
           "term": "Secondary diagnosis (contextual qualifier)"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "bidiagnos",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Secondary diagnosis (contextual qualifier) (qualifier value)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Secondary diagnosis",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "SE",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Secondary diagnosis (contextual qualifier)",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "86084001",
       "display": "Hematologic function",
+      "displaySv": "hematologisk funktion",
       "parents": [
         "246464006"
       ],
@@ -3232,11 +6493,34 @@
           "kind": "Preferred term",
           "term": "Hematologic function"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "hematologisk funktion",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Hematologic function (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Haematologic function",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Hematologic function",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "87276001",
       "display": "Nutritional status",
+      "displaySv": "näringsstatus",
       "parents": [
         "364393001"
       ],
@@ -3254,11 +6538,34 @@
           "kind": "Synonym",
           "term": "Dietary status"
         }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "näringsstatus",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "Nutritional status (observable entity)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "Nutritional status",
+          "lang": "en"
+        },
+        {
+          "kind": "Synonym",
+          "term": "Dietary status",
+          "lang": "en"
+        }
       ]
     },
     {
       "code": "900000000000441003",
       "display": "SNOMED CT Model Component",
+      "displaySv": "SNOMED CT Model Component",
       "parents": [
         "138875005"
       ],
@@ -3271,6 +6578,23 @@
         {
           "kind": "Preferred term",
           "term": "SNOMED CT Model Component"
+        }
+      ],
+      "descriptionsSv": [
+        {
+          "kind": "Preferred term",
+          "term": "SNOMED CT Model Component",
+          "lang": "sv"
+        },
+        {
+          "kind": "Fully specified name",
+          "term": "SNOMED CT Model Component (metadata)",
+          "lang": "en"
+        },
+        {
+          "kind": "Preferred term",
+          "term": "SNOMED CT Model Component",
+          "lang": "en"
         }
       ]
     }
