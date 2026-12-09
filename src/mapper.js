@@ -5,6 +5,7 @@ import { RELATIONSHIPS, attachSnapMap, buildListModel, isOpenEhrPath, parseSnapM
 import { leastCommonParents } from "./lcp.js";
 import { cacheSize, cachedConcept, closureToRoot, conceptIsPlaceable, directChildren, hasConceptForLang, lookupDescriptions, snomedBrowserUrl } from "./snomed.js";
 import { applyDomI18n, detectInitialLang, normalizeLang, persistLang, t, translateDescKind } from "./i18n.js";
+import { buildMiddleCandidate, splitGraphemes, truncateMiddle } from "./middle-ellipsis.js";
 
 const snomedSvg = document.querySelector("#snomedSvg");
 const treeSvg = document.querySelector("#treeSvg");
@@ -204,7 +205,67 @@ function codeLink(code) {
 
 function termLink(code, text) {
   const href = escapeHtml(snomedBrowserUrl(code, state.lang));
-  return `<a class="term" href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
+  return `<a class="term" href="${href}" target="_blank" rel="noopener noreferrer" data-mid-ellipsis="1" data-full-text="${escapeHtml(text)}">${escapeHtml(text)}</a>`;
+}
+
+let measureCanvasCtx = null;
+function getMeasureCtx() {
+  if (measureCanvasCtx) return measureCanvasCtx;
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  measureCanvasCtx = canvas.getContext("2d");
+  return measureCanvasCtx;
+}
+
+function fitMiddleEllipsis(el) {
+  const full = el.dataset.fullText ?? "";
+  if (!full) return;
+  const available = Math.floor(el.clientWidth);
+  if (available <= 0) return;
+  const maxWidth = Math.max(0, available - 1);
+  const ctx = getMeasureCtx();
+  let text = full;
+  let truncated = false;
+  let keptCount = full.length;
+  if (ctx) {
+    const style = getComputedStyle(el);
+    ctx.font = style.font || `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    ({ text, truncated, keptCount } = truncateMiddle(full, maxWidth, (candidate) => ctx.measureText(candidate).width));
+  }
+  el.textContent = text;
+  el.dataset.midFitted = "1";
+  if (el.scrollWidth > el.clientWidth) {
+    const units = splitGraphemes(full);
+    let k = truncated ? keptCount : units.length - 1;
+    while (k > 0 && el.scrollWidth > el.clientWidth) {
+      k -= 1;
+      el.textContent = buildMiddleCandidate(units, k);
+      truncated = true;
+    }
+  }
+  el.dataset.midTruncated = truncated ? "1" : "0";
+  if (!el.dataset.keepTitle) {
+    if (truncated) el.title = full;
+    else el.removeAttribute("title");
+  }
+  if (el.tagName === "A") {
+    if (truncated) el.setAttribute("aria-label", full);
+    else el.removeAttribute("aria-label");
+  }
+}
+
+function updateMiddleTruncations() {
+  if (!detail || shelfHidden()) return;
+  detail.querySelectorAll("[data-mid-ellipsis]").forEach(fitMiddleEllipsis);
+}
+
+let midTruncateFrame = 0;
+function scheduleMiddleTruncate() {
+  if (midTruncateFrame) return;
+  midTruncateFrame = requestAnimationFrame(() => {
+    midTruncateFrame = 0;
+    updateMiddleTruncations();
+  });
 }
 
 function escapeHtml(value) {
@@ -459,7 +520,7 @@ function nodeBlock(node) {
   return `<section class="side-block is-hatched" data-node-id="${escapeHtml(node.id)}" style="${escapeHtml(blockStyle(node))}">
     <header class="cat-head">
       ${switchHtml(`data-cat="node" data-node="${escapeHtml(node.id)}" aria-label="${escapeHtml(tr("showNode", { name: node.name }))}"`, checked)}
-      <span class="cat-name">${escapeHtml(node.name)}</span>
+      <span class="cat-name" data-mid-ellipsis="1" data-full-text="${escapeHtml(node.name)}">${escapeHtml(node.name)}</span>
       <button type="button" class="text-button grab-button${grabbing ? " is-on" : ""}" data-grab="${escapeHtml(node.id)}" aria-pressed="${grabbing ? "true" : "false"}" title="${escapeHtml(tr("grabButtonTitle", { name: node.name }))}">${escapeHtml(grabbing ? tr("grabActive") : tr("grabIdle"))}</button>
     </header>
     ${rows}
@@ -491,7 +552,7 @@ function bindRow(entry) {
   return `<article class="bind-row${on ? "" : " is-off"}" data-node-id="${escapeHtml(node.id)}" data-codes="${escapeHtml(codes.join(" "))}" data-color="${escapeHtml(inkOf(colorFor(node.id)))}" title="${escapeHtml(where)}" style="${escapeHtml(blockStyle(node))}">
     <span class="guess-anchor" aria-hidden="true"></span>
     ${switchHtml(`data-bind-cat="1" data-node="${escapeHtml(node.id)}" aria-label="${escapeHtml(tr("showNode", { name: node.name }))}"`, checked)}
-    <span class="name">${escapeHtml(node.name)}</span>
+    <span class="name" data-mid-ellipsis="1" data-full-text="${escapeHtml(node.name)}" data-keep-title="1">${escapeHtml(node.name)}</span>
   </article>`;
 }
 
@@ -529,6 +590,8 @@ function renderDetail() {
       ${showSuggestions ? suggestionsHtml : ""}
       ${showBindings ? bindingsHtml : ""}
     </div>`;
+  updateMiddleTruncations();
+  scheduleMiddleTruncate();
   drawSuggestionLines();
 }
 
@@ -1515,6 +1578,7 @@ function relayout() {
   if (state.graph) renderSnomed();
   else drawSuggestionLines();
   placePop();
+  scheduleMiddleTruncate();
   if (state.graph && state.snomedLayout !== "force") requestAnimationFrame(() => zoomGraph(snomedSvg, "fit"));
   else drawSuggestionLines();
 }
@@ -1640,6 +1704,7 @@ function wireChrome() {
     const started = performance.now();
     const follow = () => {
       if (shelfHidden()) return;
+      scheduleMiddleTruncate();
       drawSuggestionLines();
       if (performance.now() - started < 340) requestAnimationFrame(follow);
     };
@@ -1895,6 +1960,156 @@ function wireChrome() {
     if (event.key === "ArrowDown") applySplit(now + 4);
     if (event.key === "ArrowUp" || event.key === "ArrowDown") relayout();
   });
+
+  const SHELF_WIDTH_KEY = "termviz.mapper.shelfWidth.v1";
+  const MIN_SHELF_WIDTH = 260;
+  const MIN_GRAPH_WIDTH = 200;
+  const snomedBody = document.querySelector(".snomed-body");
+  const detailShelf = document.querySelector("#detailShelf");
+  const shelfSplitter = document.querySelector("#shelfSplitter");
+  if (shelfSplitter && snomedBody) {
+    let shelfDragging = false;
+    let shelfMoved = false;
+    let dragStartX = 0;
+    let dragStartWidth = 0;
+    function shelfBounds() {
+      const bodyRect = snomedBody.getBoundingClientRect();
+      const splitterWidth = shelfSplitter.offsetWidth || 10;
+      const max = Math.max(MIN_SHELF_WIDTH, Math.floor(bodyRect.width - MIN_GRAPH_WIDTH - splitterWidth));
+      const min = Math.min(MIN_SHELF_WIDTH, max);
+      return { min, max, bodyRect };
+    }
+    function syncShelfAria() {
+      const { min, max } = shelfBounds();
+      const width = Math.round(detailShelf?.getBoundingClientRect().width || 460);
+      shelfSplitter.setAttribute("aria-valuemin", String(min));
+      shelfSplitter.setAttribute("aria-valuemax", String(max));
+      shelfSplitter.setAttribute("aria-valuenow", String(width));
+    }
+    function applyShelfWidth(px, { persist = false } = {}) {
+      if (px == null) {
+        snomedBody.style.removeProperty("--shelf-width");
+        if (persist) {
+          try {
+            localStorage.removeItem(SHELF_WIDTH_KEY);
+          } catch {
+            /* private mode */
+          }
+        }
+        requestAnimationFrame(syncShelfAria);
+        return;
+      }
+      const { min, max } = shelfBounds();
+      const clamped = Math.round(Math.min(max, Math.max(min, px)));
+      snomedBody.style.setProperty("--shelf-width", `${clamped}px`);
+      shelfSplitter.setAttribute("aria-valuemin", String(min));
+      shelfSplitter.setAttribute("aria-valuemax", String(max));
+      shelfSplitter.setAttribute("aria-valuenow", String(clamped));
+      if (persist) {
+        try {
+          localStorage.setItem(SHELF_WIDTH_KEY, String(clamped));
+        } catch {
+          /* private mode */
+        }
+      }
+    }
+    try {
+      const raw = localStorage.getItem(SHELF_WIDTH_KEY);
+      const saved = raw == null ? NaN : Number(raw);
+      if (Number.isFinite(saved) && saved >= MIN_SHELF_WIDTH && window.innerWidth > 760) {
+        applyShelfWidth(saved);
+      } else {
+        requestAnimationFrame(syncShelfAria);
+      }
+    } catch {
+      requestAnimationFrame(syncShelfAria);
+    }
+    window.addEventListener("resize", () => {
+      if (window.innerWidth <= 760) return;
+      const raw = snomedBody.style.getPropertyValue("--shelf-width");
+      if (raw) {
+        const current = parseFloat(raw);
+        const { min, max } = shelfBounds();
+        if (Number.isFinite(current) && (current > max || current < min)) {
+          applyShelfWidth(current, { persist: false });
+        }
+      } else {
+        syncShelfAria();
+      }
+    });
+    shelfSplitter.addEventListener("pointerdown", (event) => {
+      if (shelfHidden() || window.innerWidth <= 760) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      event.preventDefault();
+      shelfDragging = true;
+      shelfMoved = false;
+      dragStartX = event.clientX;
+      dragStartWidth = Math.round(detailShelf?.getBoundingClientRect().width || 460);
+      snomedBody.classList.add("is-resizing");
+      document.body.classList.add("is-shelf-resizing");
+      shelfSplitter.setPointerCapture(event.pointerId);
+    });
+    shelfSplitter.addEventListener("pointermove", (event) => {
+      if (!shelfDragging) return;
+      const dx = dragStartX - event.clientX;
+      if (!shelfMoved && Math.abs(dx) < 2) return;
+      shelfMoved = true;
+      applyShelfWidth(dragStartWidth + dx);
+      scheduleMiddleTruncate();
+      scheduleLines();
+    });
+    function endShelfSplit() {
+      if (!shelfDragging) return;
+      shelfDragging = false;
+      snomedBody.classList.remove("is-resizing");
+      document.body.classList.remove("is-shelf-resizing");
+      if (!shelfMoved) return;
+      shelfMoved = false;
+      const current = Math.round(detailShelf?.getBoundingClientRect().width || dragStartWidth);
+      applyShelfWidth(current, { persist: true });
+      relayout();
+      updateMiddleTruncations();
+    }
+    shelfSplitter.addEventListener("pointerup", endShelfSplit);
+    shelfSplitter.addEventListener("pointercancel", endShelfSplit);
+    shelfSplitter.addEventListener("dblclick", () => {
+      if (shelfHidden()) return;
+      shelfDragging = false;
+      shelfMoved = false;
+      snomedBody.classList.remove("is-resizing");
+      document.body.classList.remove("is-shelf-resizing");
+      applyShelfWidth(null, { persist: true });
+      relayout();
+      scheduleMiddleTruncate();
+    });
+    shelfSplitter.addEventListener("keydown", (event) => {
+      if (shelfHidden() || window.innerWidth <= 760) return;
+      const now = Math.round(detailShelf?.getBoundingClientRect().width || Number(shelfSplitter.getAttribute("aria-valuenow")) || 460);
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        applyShelfWidth(now + 24, { persist: true });
+        relayout();
+        updateMiddleTruncations();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        applyShelfWidth(now - 24, { persist: true });
+        relayout();
+        updateMiddleTruncations();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        applyShelfWidth(null, { persist: true });
+        relayout();
+        scheduleMiddleTruncate();
+      }
+    });
+  }
+  if (typeof ResizeObserver !== "undefined" && detail) {
+    new ResizeObserver(() => {
+      scheduleMiddleTruncate();
+      scheduleLines();
+    }).observe(detail);
+  }
+  document.fonts?.ready?.then(() => scheduleMiddleTruncate());
 }
 
 wireChrome();
