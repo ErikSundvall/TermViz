@@ -162,7 +162,7 @@ export function zoomGraph(svgSelection, mode, maxScale = 8) {
  * is-a graph becomes one +n cluster. A group of one stays a normal node.
  * Links run child → parent, matching closureToRoot.
  */
-export function foldSnomedClusters(nodes, links, { clustering = false, expanded = new Set() } = {}) {
+export function foldSnomedClusters(nodes, links, { clustering = false, expanded = new Set(), formatClusterTip } = {}) {
   const sourceNodes = nodes || [];
   const sourceLinks = links || [];
   if (!clustering || sourceNodes.length < 3) {
@@ -282,7 +282,7 @@ export function foldSnomedClusters(nodes, links, { clustering = false, expanded 
       const name = node?.name || node?.display || "";
       return name && name !== member ? name : member;
     });
-    const listed = names.slice(0, 8).join(", ");
+    const listed = `${names.slice(0, 8).join(", ")}${names.length > 8 ? "…" : ""}`;
     clusterNodes.push({
       id,
       kind: "cluster",
@@ -297,7 +297,9 @@ export function foldSnomedClusters(nodes, links, { clustering = false, expanded 
       fill: "#fffdf8",
       stroke: color,
       clusterColor: color,
-      clusterTip: `Cluster of ${members.length} intermediate concepts: ${listed}${names.length > 8 ? "…" : ""}. Click to expand.`,
+      clusterTip: typeof formatClusterTip === "function"
+        ? formatClusterTip(members.length, listed)
+        : `Cluster of ${members.length} intermediate concepts: ${listed}. Click to expand.`,
     });
   });
 
@@ -350,9 +352,12 @@ export function clusterHullPath(points) {
 
 const CLUSTER_CLICK_MOVE = 6;
 
-export function drawClusterHulls(layer, hulls, nodes, { onCollapseCluster, onClusterHover, onClusterHoverEnd } = {}) {
+export function drawClusterHulls(layer, hulls, nodes, { onCollapseCluster, onClusterHover, onClusterHoverEnd, formatCollapseTip } = {}) {
   const at = new Map((nodes || []).map((node) => [String(node.id), node]));
   const data = (hulls || []).filter((hull) => hull.members.some((id) => at.has(String(id))));
+  const collapseText = (count) => (typeof formatCollapseTip === "function"
+    ? formatCollapseTip(count)
+    : `Click the background to collapse this cluster of ${count}. A drag does not.`);
   const group = layer.append("g").attr("class", "cluster-hulls");
   const paths = group.selectAll("path").data(data, (item) => item.id).join("path")
     .attr("class", "cluster-hull")
@@ -369,7 +374,7 @@ export function drawClusterHulls(layer, hulls, nodes, { onCollapseCluster, onClu
       const node = at.get(String(id));
       return node && Number.isFinite(node.x) && Number.isFinite(node.y) ? [node.x, node.y] : null;
     }).filter(Boolean)));
-  paths.append("title").text((item) => `Click the background to collapse this cluster of ${item.members.length}. A drag does not.`);
+  paths.append("title").text((item) => collapseText(item.members.length));
   paths
     .on("pointerdown", function remember(event) {
       this.__down = { x: event.clientX, y: event.clientY };
@@ -382,8 +387,8 @@ export function drawClusterHulls(layer, hulls, nodes, { onCollapseCluster, onClu
       onClusterHoverEnd?.();
       onCollapseCluster?.(item.id);
     })
-    .on("pointerenter", (event, item) => onClusterHover?.(event, `Click the background to collapse this cluster of ${item.members.length}. A drag does not.`))
-    .on("pointermove", (event, item) => onClusterHover?.(event, `Click the background to collapse this cluster of ${item.members.length}. A drag does not.`))
+    .on("pointerenter", (event, item) => onClusterHover?.(event, collapseText(item.members.length)))
+    .on("pointermove", (event, item) => onClusterHover?.(event, collapseText(item.members.length)))
     .on("pointerleave", () => onClusterHoverEnd?.());
   const parent = group.node()?.parentNode;
   if (parent?.firstChild && parent.firstChild !== group.node()) parent.insertBefore(group.node(), parent.firstChild);
@@ -397,7 +402,7 @@ export function syncClusterHulls(paths, pointAt) {
   }).filter(Boolean)));
 }
 
-function drawClusterChrome(host, item) {
+function drawClusterChrome(host, item, clusterExpandDefault = "Click to expand this cluster") {
   if (item.clusterId && item.kind !== "cluster") {
     host.append("circle")
       .attr("class", "cluster-ring")
@@ -428,7 +433,7 @@ function drawClusterChrome(host, item) {
     .attr("y", 4)
     .text(label);
   host.append("circle").attr("class", "node-disk").attr("r", 1).attr("fill", "none").attr("stroke", "none");
-  host.append("title").text(item.clusterTip || "Click to expand this cluster");
+  host.append("title").text(item.clusterTip || clusterExpandDefault);
   return true;
 }
 
@@ -467,9 +472,9 @@ function sizeOf(svg) {
   return { width, height };
 }
 
-function visibleName(item) {
+function visibleName(item, unnamedLabel = "Unnamed concept") {
   const name = item.name || item.display || "";
-  if (!name || name === String(item.id)) return "Unnamed concept";
+  if (!name || name === String(item.id)) return unnamedLabel;
   return name;
 }
 
@@ -850,8 +855,8 @@ export function renderTemplateTree(svgSelection, rootData, { selectedId, activeI
  * stay quiet until hover or until a concept is shared, and hovering a
  * node pushes its parents and children apart.
  */
-export function renderSnomedForce(svgSelection, graph, { onTick, onSelect, onLinger, pins, released, onPinMove, labels, labelHidden, clustering = false, expanded, onCollapseCluster, onClusterHover, onClusterHoverEnd } = {}) {
-  const folded = foldSnomedClusters(graph?.nodes || [], graph?.links || [], { clustering, expanded });
+export function renderSnomedForce(svgSelection, graph, { onTick, onSelect, onLinger, pins, released, onPinMove, labels, labelHidden, clustering = false, expanded, onCollapseCluster, onClusterHover, onClusterHoverEnd, formatClusterTip, formatCollapseTip, clusterExpandDefault = "Click to expand this cluster", unnamedLabel = "Unnamed concept" } = {}) {
+  const folded = foldSnomedClusters(graph?.nodes || [], graph?.links || [], { clustering, expanded, formatClusterTip });
   const clusterHulls = folded.hulls;
   graph = { nodes: folded.nodes, links: folded.links };
   const svg = d3.select(svgSelection);
@@ -914,7 +919,7 @@ export function renderSnomedForce(svgSelection, graph, { onTick, onSelect, onLin
   const topSet = new Set(tops);
   const firstLevel = nodes
     .filter((item) => !topSet.has(item) && item.outgoing.some((edge) => topSet.has(edge.target)))
-    .sort((a, b) => visibleName(a).localeCompare(visibleName(b)));
+    .sort((a, b) => visibleName(a, unnamedLabel).localeCompare(visibleName(b, unnamedLabel)));
 
   function place(item, x, y, { pinned, auto, fixed }) {
     item.fx = x;
@@ -1019,7 +1024,7 @@ export function renderSnomedForce(svgSelection, graph, { onTick, onSelect, onLin
   const sliceArc = d3.arc().innerRadius(0).outerRadius(8);
   node.each(function paint(item) {
     const host = d3.select(this);
-    if (drawClusterChrome(host, item)) return;
+    if (drawClusterChrome(host, item, clusterExpandDefault)) return;
     const slices = item.sliceFills || [];
     if (slices.length > 1) {
       const pie = d3.pie().sort(null).value(() => 1)(slices);
@@ -1045,7 +1050,7 @@ export function renderSnomedForce(svgSelection, graph, { onTick, onSelect, onLin
 
   node.each(function label(item) {
     if (item.kind === "cluster") return;
-    const lines = wrapLabel(visibleName(item), 24);
+    const lines = wrapLabel(visibleName(item, unnamedLabel), 24);
     const group = d3.select(this);
     for (const kind of ["shadow", "ink"]) {
       const text = group.append("text").attr("class", `force-label ${kind}`).attr("text-anchor", "middle");
@@ -1178,7 +1183,7 @@ export function renderSnomedForce(svgSelection, graph, { onTick, onSelect, onLin
     .on("mouseover", (event, item) => paintHover(null, item))
     .on("mouseout", () => paintHover(null, null));
 
-  const hullPaths = drawClusterHulls(layer, clusterHulls, nodes, { onCollapseCluster, onClusterHover, onClusterHoverEnd });
+  const hullPaths = drawClusterHulls(layer, clusterHulls, nodes, { onCollapseCluster, onClusterHover, onClusterHoverEnd, formatCollapseTip });
   const hullAt = new Map(nodes.map((item) => [String(item.id), item]));
 
   const simulation = d3.forceSimulation(nodes)
@@ -1367,8 +1372,8 @@ function tanglePath(link) {
   return `M${xs} ${ys} L${xb + c2} ${ys} A${c2} ${c2} 90 0 1 ${xb} ${ys - c2} L${xb} ${yt + c1} A${c1} ${c1} 90 0 0 ${xb - c1} ${yt} L${xt} ${yt}`;
 }
 
-export function renderSnomedTangled(svgSelection, graph, { onSelect, onLinger, labelHidden, clustering = false, expanded, onCollapseCluster, onClusterHover, onClusterHoverEnd } = {}) {
-  const folded = foldSnomedClusters(graph?.nodes || [], graph?.links || [], { clustering, expanded });
+export function renderSnomedTangled(svgSelection, graph, { onSelect, onLinger, labelHidden, clustering = false, expanded, onCollapseCluster, onClusterHover, onClusterHoverEnd, formatClusterTip, formatCollapseTip, clusterExpandDefault = "Click to expand this cluster", unnamedLabel = "Unnamed concept" } = {}) {
+  const folded = foldSnomedClusters(graph?.nodes || [], graph?.links || [], { clustering, expanded, formatClusterTip });
   const clusterHulls = folded.hulls;
   graph = { nodes: folded.nodes, links: folded.links };
   const svg = d3.select(svgSelection);
@@ -1408,7 +1413,7 @@ export function renderSnomedTangled(svgSelection, graph, { onSelect, onLinger, l
   for (const node of nodes) depth(String(node.id), new Set());
   const levelCount = Math.max(0, ...depthOf.values()) + 1;
   const levels = Array.from({ length: levelCount }, () => []);
-  const ordered = [...nodes].sort((a, b) => visibleName(a).localeCompare(visibleName(b)) || String(a.id).localeCompare(String(b.id)));
+  const ordered = [...nodes].sort((a, b) => visibleName(a, unnamedLabel).localeCompare(visibleName(b, unnamedLabel)) || String(a.id).localeCompare(String(b.id)));
   for (const node of ordered) {
     levels[depthOf.get(String(node.id))].push({
       id: String(node.id),
@@ -1423,7 +1428,7 @@ export function renderSnomedTangled(svgSelection, graph, { onSelect, onLinger, l
       fontSize: "13px",
       fontWeight: node.lcp ? "700" : "400",
     });
-    const lines = wrapToWidth(visibleName(node), tangleLabelMax, measure);
+    const lines = wrapToWidth(visibleName(node, unnamedLabel), tangleLabelMax, measure);
     const width = Math.max(...lines.map((line) => measure(line)), 0);
     const count = lines.length;
     const last = count <= 1 ? 4 : -7 + 14 * (count - 1);
@@ -1545,7 +1550,7 @@ export function renderSnomedTangled(svgSelection, graph, { onSelect, onLinger, l
   const sliceArc = d3.arc().innerRadius(0).outerRadius(radius);
   node.each(function paint(item) {
     const host = d3.select(this);
-    if (drawClusterChrome(host, item)) return;
+    if (drawClusterChrome(host, item, clusterExpandDefault)) return;
     const slices = item.sliceFills || [];
     if (slices.length > 1) {
       const pie = d3.pie().sort(null).value(() => 1)(slices);
@@ -1565,7 +1570,7 @@ export function renderSnomedTangled(svgSelection, graph, { onSelect, onLinger, l
   });
   node.each(function label(item) {
     if (item.kind === "cluster") return;
-    const lines = wrapToWidth(visibleName(item), tangleLabelMax, (text) => measurer.measure(text, { fontSize: "13px" }));
+    const lines = wrapToWidth(visibleName(item, unnamedLabel), tangleLabelMax, (text) => measurer.measure(text, { fontSize: "13px" }));
     const group = d3.select(this);
     for (const kind of ["shadow", "ink"]) {
       const text = group.append("text").attr("class", `force-label ${kind}`).attr("text-anchor", "start");
@@ -1577,7 +1582,7 @@ export function renderSnomedTangled(svgSelection, graph, { onSelect, onLinger, l
   });
   measurer.remove();
   node.append("circle").attr("class", "node-hit").attr("r", radius + 2);
-  drawClusterHulls(layer, clusterHulls, nodes, { onCollapseCluster, onClusterHover, onClusterHoverEnd });
+  drawClusterHulls(layer, clusterHulls, nodes, { onCollapseCluster, onClusterHover, onClusterHoverEnd, formatCollapseTip });
 
   function walk(start, direction, nodesOut, linksOut) {
     const seen = new Set([start]);
@@ -1837,8 +1842,8 @@ function adjustSugiyama(nodes, links, maxLines) {
  * force graph. Optimal decrossing refuses a graph it judges too large; that
  * case falls back to two-layer decrossing and the caller is told.
  */
-export function renderSnomedDag(svgSelection, graph, { onSelect, onLinger, labels, labelHidden, preserve = false, onFrame, clustering = false, expanded, onCollapseCluster, onClusterHover, onClusterHoverEnd } = {}) {
-  const folded = foldSnomedClusters(graph?.nodes || [], graph?.links || [], { clustering, expanded });
+export function renderSnomedDag(svgSelection, graph, { onSelect, onLinger, labels, labelHidden, preserve = false, onFrame, clustering = false, expanded, onCollapseCluster, onClusterHover, onClusterHoverEnd, formatClusterTip, formatCollapseTip, clusterExpandDefault = "Click to expand this cluster", unnamedLabel = "Unnamed concept", twoLayerNote = "two-layer order (graph too large for optimal)" } = {}) {
+  const folded = foldSnomedClusters(graph?.nodes || [], graph?.links || [], { clustering, expanded, formatClusterTip });
   const clusterHulls = folded.hulls;
   graph = { nodes: folded.nodes, links: folded.links };
   const livePos = new Map();
@@ -1909,7 +1914,7 @@ export function renderSnomedDag(svgSelection, graph, { onSelect, onLinger, label
   let maxLines = 1;
   for (const item of nodes) {
     const measure = (text) => measurer.measure(text, { lcp: Boolean(item.lcp) });
-    const lines = wrapToWidth(visibleName(item), SUGIYAMA_LABEL_MAX, measure);
+    const lines = wrapToWidth(visibleName(item, unnamedLabel), SUGIYAMA_LABEL_MAX, measure);
     item.labelLines = lines;
     item.lineCount = lines.length;
     const textWidth = Math.max(...lines.map((line) => measure(line)));
@@ -2001,7 +2006,7 @@ export function renderSnomedDag(svgSelection, graph, { onSelect, onLinger, label
   const sliceArc = d3.arc().innerRadius(0).outerRadius(radius);
   node.each(function paint(item) {
     const hostNode = d3.select(this);
-    if (drawClusterChrome(hostNode, item)) return;
+    if (drawClusterChrome(hostNode, item, clusterExpandDefault)) return;
     const slices = item.sliceFills || [];
     if (slices.length > 1) {
       const pie = d3.pie().sort(null).value(() => 1)(slices);
@@ -2021,7 +2026,7 @@ export function renderSnomedDag(svgSelection, graph, { onSelect, onLinger, label
   });
   node.each(function label(item) {
     if (item.kind === "cluster") return;
-    const lines = item.labelLines || [visibleName(item)];
+    const lines = item.labelLines || [visibleName(item, unnamedLabel)];
     const first = -(radius + 4) - (lines.length - 1) * SUGIYAMA_LINE;
     const group = d3.select(this);
     for (const kind of ["shadow", "ink"]) {
@@ -2032,7 +2037,7 @@ export function renderSnomedDag(svgSelection, graph, { onSelect, onLinger, label
     }
   });
   node.append("circle").attr("class", "node-hit").attr("r", radius);
-  const hullPaths = drawClusterHulls(layer, clusterHulls, nodes, { onCollapseCluster, onClusterHover, onClusterHoverEnd });
+  const hullPaths = drawClusterHulls(layer, clusterHulls, nodes, { onCollapseCluster, onClusterHover, onClusterHoverEnd, formatCollapseTip });
 
   if (gentle) {
     const curves = linkWrap.selectAll("path");
@@ -2325,7 +2330,7 @@ export function renderSnomedDag(svgSelection, graph, { onSelect, onLinger, label
   link
     .on("mouseover", (event, item) => paintHover(null, item))
     .on("mouseout", () => paintHover(null, null));
-  return fallback ? "two-layer order (graph too large for optimal)" : null;
+  return fallback ? twoLayerNote : null;
 }
 
 export function renderForceGraph(svgSelection, data, { onSelect } = {}) {

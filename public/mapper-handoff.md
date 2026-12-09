@@ -45,6 +45,7 @@ https://erik-sundvalls-bots.github.io/TermViz/termviz-mapper-test.html?map=https
 - Optional `?template=<url>` loads a template from a URL in place of the International Patient Summary, like **Load template**. If it cannot be loaded, the page falls back to the International Patient Summary and skips the map.
 - **CORS:** the map must be readable from another origin, so your server has to send `Access-Control-Allow-Origin`. GitHub Pages and raw.githubusercontent.com do. If you cannot send that header, use postMessage with the CSV text instead.
 - Optional `?list=1` (or `?mode=list`) shows the map as a plain list; see below.
+- Optional `?lang=sv` or `?lang=en` sets the UI and SNOMED CT lookup language (defaults to Swedish `sv`, using the Swedish SNOMED CT edition `45991000052106`; users can switch between `Svenska` and `English` at any time in the top bar, or the host can pass `lang: "sv" | "en"` on `termviz:load-map`).
 
 ### 2. postMessage
 
@@ -52,7 +53,7 @@ Open the bench in a popup or an iframe and send it a message. The bench posts `{
 
 | Message | Direction | Shape |
 | --- | --- | --- |
-| load a map from text | application → bench | `{ type: "termviz:load-map", csv: "<csv text>" }` |
+| load a map from text | application → bench | `{ type: "termviz:load-map", csv: "<csv text>", lang?: "sv" \| "en" }` |
 | load a map from a URL | application → bench | `{ type: "termviz:load-map", url: "https://…" }` (GET, needs CORS) |
 | ready | bench → application | `{ type: "termviz:ready" }` |
 | success | bench → application | `{ type: "termviz:map-loaded", attached: <n>, skipped: <n>, missing: [...], mode: "template" or "list" }` |
@@ -81,7 +82,7 @@ For an iframe, use `iframe.contentWindow` in place of `bench`.
 
 ## A list without an information model
 
-Your data may be just a list of suggestions, with no template. The bench then shows the list itself in the lower panel, as a tree, and the SNOMED CT graph above still shows the suggested concepts. The review controls (OK, Dismiss, relationship) work on the list items.
+Your data may be just a list of suggestions, with no template. The bench then shows the list itself in the lower panel, as a tree, and the SNOMED CT graph above still shows the suggested concepts. The review controls (OK, Dismiss, relationship) work on the list items. When opened from another application (via `iframe`, `window.open`, or `postMessage`) and there is only a single source node in the lower panel, that panel is hidden automatically so the SNOMED CT graph uses the full height.
 
 A map handed over by your application (`?map=` or a `termviz:load-map` message) is shown as a list when any of these holds:
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,91 +12,98 @@
   <body>
     <header class="topbar">
       <div class="brand">
-        <a class="brand-mark" href="%BASE_URL%">TERMVIZ DEMO v2</a>
-        <a class="brand-help" id="handoffDocs" href="%BASE_URL%mapper-handoff.md" target="_blank" rel="noreferrer">Connecting from another application</a>
+        <a class="brand-mark" href="%BASE_URL%" data-i18n="brandMark">TERMVIZ DEMO v2</a>
+        <a class="brand-help" id="handoffDocs" href="%BASE_URL%mapper-handoff.md" target="_blank" rel="noreferrer" data-i18n="handoffDocs">Koppla från annan app</a>
       </div>
-      <div class="stats" id="stats"></div>
+      <div class="topbar-right">
+        <div class="stats" id="stats"></div>
+        <div class="lang-switch" id="langSwitch" role="group" data-i18n-aria="language" aria-label="Språk">
+          <svg class="lang-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <button type="button" class="lang-tog is-on" data-lang="sv" lang="sv" aria-pressed="true">Svenska</button>
+          <button type="button" class="lang-tog" data-lang="en" lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
     </header>
     <p class="error" id="error" hidden></p>
     <p class="error" id="handoff" role="status" hidden></p>
     <main id="bench">
-      <section class="pane pane-snomed is-sugiyama" id="snomedPane" aria-label="SNOMED CT graph">
+      <section class="pane pane-snomed is-sugiyama" id="snomedPane" data-i18n-aria="snomedPaneLabel" aria-label="SNOMED CT-graf">
         <div class="pane-bar">
-          <h2>SNOMED CT</h2>
-          <div class="layout-switch" role="group" aria-label="SNOMED layout">
-            <button type="button" data-layout="force">Force</button>
-            <button type="button" data-layout="tangled">Tangled tree</button>
-            <button type="button" data-layout="sugiyama" class="is-on">Sugiyama</button>
-            <button type="button" id="clusterToggle" class="is-on" aria-pressed="true" title="Group intermediate SNOMED CT concepts on the same chain into a +n cluster. Click a cluster to expand it. Click its coloured background, not a node or an edge, to collapse it. A drag does not. Hiding the list on the right removes the coloured background.">Clusters</button>
+          <h2 data-i18n="snomedHeading">SNOMED CT</h2>
+          <div class="layout-switch" role="group" data-i18n-aria="snomedLayoutLabel" aria-label="SNOMED-layout">
+            <button type="button" data-layout="force" data-i18n="layoutForce">Kraftstyrd</button>
+            <button type="button" data-layout="tangled" data-i18n="layoutTangled">Trasselträd</button>
+            <button type="button" data-layout="sugiyama" class="is-on" data-i18n="layoutSugiyama">Sugiyama</button>
+            <button type="button" id="clusterToggle" class="is-on" aria-pressed="true" data-i18n="clusters" data-i18n-title="clustersTitle" title="Gruppera mellanliggande SNOMED CT-begrepp längs samma kedja i ett +n-kluster. Klicka på ett kluster för att expandera det. Klicka på den färgade bakgrunden, inte en nod eller båge, för att fälla ihop det. En dragning gör det inte. Om du döljer listan till höger försvinner den färgade bakgrunden.">Kluster</button>
           </div>
           <p class="caption" id="snomedCaption"></p>
           <div class="legend" aria-hidden="true">
-            <span><i class="swatch shared"></i>shared</span>
-            <span><i class="swatch hover-self"></i>hover</span>
-            <span><i class="swatch hover-child"></i>child</span>
-            <span><i class="swatch hover-parent"></i>parent</span>
+            <span><i class="swatch shared"></i><span data-i18n="legendShared">delad</span></span>
+            <span><i class="swatch hover-self"></i><span data-i18n="legendHover">hovrad</span></span>
+            <span><i class="swatch hover-child"></i><span data-i18n="legendChild">underbegrepp</span></span>
+            <span><i class="swatch hover-parent"></i><span data-i18n="legendParent">överbegrepp</span></span>
           </div>
         </div>
         <div class="snomed-body">
           <div class="viewport" id="snomedViewport">
             <div class="empty" id="snomedEmpty">
-              <p>Turn a category on in the list.</p>
+              <p data-i18n="snomedEmpty">Slå på en kategori i listan.</p>
             </div>
-            <svg id="snomedSvg" role="img" aria-label="SNOMED CT graph"></svg>
-            <div class="zoom-controls" aria-label="SNOMED zoom">
-              <button type="button" data-zoom="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><path d="M12 10h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg></button>
-              <button type="button" data-zoom="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg></button>
-              <button type="button" data-zoom="one" class="zoom-one" aria-label="Original scale">1:1</button>
-              <button type="button" data-zoom="fit" aria-label="Show all nodes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM9 3H3v6l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3zm0 18l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg></button>
-              <button type="button" data-zoom="burst" aria-label="Burst outward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v5h-2zm0 15h2v5h-2zM2 11h5v2H2zm15 0h5v2h-5zM5.1 6.5l1.4-1.4 3.5 3.5-1.4 1.4zm8.5 8.5 1.4-1.4 3.5 3.5-1.4 1.4zM6.5 18.9l-1.4-1.4 3.5-3.5 1.4 1.4zm8.5-8.5 1.4-1.4 3.5 3.5-1.4 1.4z"/></svg></button>
+            <svg id="snomedSvg" role="img" data-i18n-aria="snomedPaneLabel" aria-label="SNOMED CT-graf"></svg>
+            <div class="zoom-controls" data-i18n-aria="snomedZoomLabel" aria-label="Zooma i SNOMED">
+              <button type="button" data-zoom="in" data-i18n-aria="zoomIn" aria-label="Zooma in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><path d="M12 10h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg></button>
+              <button type="button" data-zoom="out" data-i18n-aria="zoomOut" aria-label="Zooma ut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg></button>
+              <button type="button" data-zoom="one" class="zoom-one" data-i18n-aria="zoomOne" aria-label="Ursprunglig skala">1:1</button>
+              <button type="button" data-zoom="fit" data-i18n-aria="zoomFit" aria-label="Visa alla noder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM9 3H3v6l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3zm0 18l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg></button>
+              <button type="button" data-zoom="burst" data-i18n-aria="zoomBurst" aria-label="Sprid utåt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v5h-2zm0 15h2v5h-2zM2 11h5v2H2zm15 0h5v2h-5zM5.1 6.5l1.4-1.4 3.5 3.5-1.4 1.4zm8.5 8.5 1.4-1.4 3.5 3.5-1.4 1.4zM6.5 18.9l-1.4-1.4 3.5-3.5 1.4 1.4zm8.5-8.5 1.4-1.4 3.5 3.5-1.4 1.4z"/></svg></button>
             </div>
           </div>
-          <aside class="detail" id="detailShelf" aria-label="Mapping list">
-            <button type="button" class="shelf-toggle" id="shelfToggle" aria-expanded="true" aria-controls="detailShelf" aria-label="Hide filtered nodes">
+          <aside class="detail" id="detailShelf" data-i18n-aria="mappingListLabel" aria-label="Mappningslista">
+            <button type="button" class="shelf-toggle" id="shelfToggle" aria-expanded="true" aria-controls="detailShelf" aria-label="Dölj filtrerade noder">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <button type="button" class="scroll-cue" id="cueUp" hidden aria-label="More entries above">▴</button>
+            <button type="button" class="scroll-cue" id="cueUp" hidden data-i18n-aria="moreEntriesAbove" aria-label="Fler poster ovanför">▴</button>
             <div class="detail-scroll" id="detail"></div>
-            <button type="button" class="scroll-cue" id="cueDown" hidden aria-label="More entries below">▾</button>
+            <button type="button" class="scroll-cue" id="cueDown" hidden data-i18n-aria="moreEntriesBelow" aria-label="Fler poster nedanför">▾</button>
           </aside>
         </div>
       </section>
-      <div id="splitter" class="splitter" role="separator" aria-orientation="horizontal" aria-valuemin="18" aria-valuemax="82" aria-valuenow="60" aria-label="Resize the SNOMED and template panes" tabindex="0"></div>
-      <section class="pane pane-tree" aria-label="International Patient Summary template">
+      <div id="splitter" class="splitter" role="separator" aria-orientation="horizontal" aria-valuemin="18" aria-valuemax="82" aria-valuenow="60" data-i18n-aria="splitterLabel" aria-label="Ändra storlek på SNOMED- och mallpanelerna" tabindex="0"></div>
+      <section class="pane pane-tree" data-i18n-aria="templatePaneLabel" aria-label="Mallen International Patient Summary">
         <div class="tool-bar">
           <div class="template-load">
-            <h2>Template</h2>
+            <h2 data-i18n="templateHeading">Mall</h2>
             <span class="template-now" id="templateNow" title="International Patient Summary">International Patient Summary</span>
-            <button type="button" id="loadTemplate">Load template</button>
-            <button type="button" id="loadMap">Load mapping suggestions</button>
-            <button type="button" id="treeSide" class="rotate-tree" aria-label="Rotate tree. Root is at the bottom.">
+            <button type="button" id="loadTemplate" data-i18n="loadTemplate">Läs in mall</button>
+            <button type="button" id="loadMap" data-i18n="loadMap">Läs in mappningsförslag</button>
+            <button type="button" id="treeSide" class="rotate-tree" aria-label="Rotera träd. Roten är längst ned.">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13a9 9 0 1 1-3-7.7L21 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              rotate tree
+              <span data-i18n="rotateTree">rotera träd</span>
             </button>
           </div>
           <div class="filter-cluster">
-            <span class="filter-name">Filter</span>
-            <div class="filters" role="group" aria-label="Filter">
+            <span class="filter-name" data-i18n="filterLabel">Filter</span>
+            <div class="filters" role="group" data-i18n-aria="filterLabel" aria-label="Filter">
               <div class="filter-pill is-on">
-                <button type="button" data-filter="suggestions" class="is-on">Mapping suggestions</button>
-                <input id="search" class="filter-search" type="search" placeholder="Find in this list" aria-label="Find in mapping suggestions" />
+                <button type="button" data-filter="suggestions" class="is-on" data-i18n="filterSuggestions">Mappningsförslag</button>
+                <input id="search" class="filter-search" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Sök i denna lista" aria-label="Sök i Mappningsförslag" />
               </div>
               <div class="filter-pill">
-                <button type="button" data-filter="bindings">Template bindings</button>
+                <button type="button" data-filter="bindings" data-i18n="filterBindings">Mallbindningar</button>
               </div>
               <div class="filter-pill">
-                <button type="button" data-filter="all">Whole template + suggestions</button>
+                <button type="button" data-filter="all" data-i18n="filterAll">Hela mallen + förslag</button>
               </div>
             </div>
           </div>
         </div>
         <div class="viewport" id="treeViewport">
-          <svg id="treeSvg" role="img" aria-label="Template tree"></svg>
-          <div class="zoom-controls" aria-label="Template zoom">
-            <button type="button" data-zoom="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><path d="M12 10h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg></button>
-            <button type="button" data-zoom="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg></button>
-            <button type="button" data-zoom="one" class="zoom-one" aria-label="Original scale">1:1</button>
-            <button type="button" data-zoom="fit" aria-label="Show all nodes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM9 3H3v6l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3zm0 18l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg></button>
+          <svg id="treeSvg" role="img" data-i18n-aria="templateTreeLabel" aria-label="Mallträd"></svg>
+          <div class="zoom-controls" data-i18n-aria="templateZoomLabel" aria-label="Zooma i mall">
+            <button type="button" data-zoom="in" data-i18n-aria="zoomIn" aria-label="Zooma in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><path d="M12 10h-2v2H9v-2H7V9h2V7h1v2h2z"/></svg></button>
+            <button type="button" data-zoom="out" data-i18n-aria="zoomOut" aria-label="Zooma ut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg></button>
+            <button type="button" data-zoom="one" class="zoom-one" data-i18n-aria="zoomOne" aria-label="Ursprunglig skala">1:1</button>
+            <button type="button" data-zoom="fit" data-i18n-aria="zoomFit" aria-label="Visa alla noder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM9 3H3v6l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3zm0 18l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg></button>
           </div>
         </div>
       </section>
@@ -104,71 +111,71 @@
     <svg id="linkOverlay" class="link-overlay" aria-hidden="true"></svg>
     <div id="graphTip" class="graph-tip" hidden></div>
     <dialog id="templateDialog" class="template-dialog" aria-labelledby="templateDialogTitle">
-      <h2 id="templateDialogTitle">Load template</h2>
-      <p class="dialog-note">The <a href="https://github.com/ErikSundvall/ehrtslib" target="_blank" rel="noreferrer">Ehrtslib</a> TypeScript library reads an openEHR template in any of the formats OPT, OET, web template JSON, or ADL file. A GitHub file URL to a *.t.json template from Archetype Designer also pulls the archetype dependencies/closure.</p>
-      <label class="dialog-field" for="templateUrl">Template URL
+      <h2 id="templateDialogTitle" data-i18n="templateDialogTitle">Läs in mall</h2>
+      <p class="dialog-note" data-i18n-html="templateDialogNoteHtml">TypeScript-biblioteket <a href="https://github.com/ErikSundvall/ehrtslib" target="_blank" rel="noreferrer">Ehrtslib</a> läser en openEHR-mall i något av formaten OPT, OET, webbmall-JSON eller ADL-fil. En GitHub-fil-URL till en *.t.json-mall från Archetype Designer hämtar även arketypberoenden och -tillslutning.</p>
+      <label class="dialog-field" for="templateUrl"><span data-i18n="templateUrlLabel">Mall-URL</span>
         <input id="templateUrl" type="url" placeholder="https://…" autocomplete="off" />
       </label>
-      <p class="dialog-or">or</p>
+      <p class="dialog-or" data-i18n="or">eller</p>
       <label class="dialog-file">
         <input id="templateFile" type="file" accept=".opt,.oet,.xml,.adl,.adls,.json,.t.json,application/json,text/xml" />
-        <span id="templateFileName">Choose a file</span>
+        <span id="templateFileName" data-i18n="chooseFile">Välj en fil</span>
       </label>
       <p id="templateStatus" class="dialog-status" hidden></p>
       <div class="dialog-actions">
-        <button type="button" id="templateCancel">Cancel</button>
-        <button type="button" id="templateGo">Load</button>
+        <button type="button" id="templateCancel" data-i18n="cancel">Avbryt</button>
+        <button type="button" id="templateGo" data-i18n="loadAction">Läs in</button>
       </div>
     </dialog>
     <dialog id="mapDialog" class="template-dialog" aria-labelledby="mapDialogTitle">
-      <h2 id="mapDialogTitle">Load mapping suggestions</h2>
-      <p class="dialog-note">A Snap2SNOMED map is a CSV or TSV with a header. The columns are source_code, source_display, target_code, target_display, and relationship_type. Several rows can share one source_code when there is more than one candidate. relationship_type is TARGET_EQUIVALENT, TARGET_BROADER, TARGET_NARROWER, or TARGET_INEXACT. The demo opens the extended map. The earlier candidate file is still on this site: <a href="maps/ips-snap2snomed-extended.csv">extended map</a>, <a href="maps/ips-snap2snomed.csv">first candidate map</a>.</p>
+      <h2 id="mapDialogTitle" data-i18n="mapDialogTitle">Läs in mappningsförslag</h2>
+      <p class="dialog-note" data-i18n-html="mapDialogNoteHtml">En Snap2SNOMED-mappning är en CSV eller TSV med rubrikrad. Kolumnerna är source_code, source_display, target_code, target_display och relationship_type. Flera rader kan dela samma source_code när det finns fler än en kandidat. relationship_type är TARGET_EQUIVALENT, TARGET_BROADER, TARGET_NARROWER eller TARGET_INEXACT. Demot öppnar den utökade mappningen. Den tidigare kandidatfilen finns fortfarande på webbplatsen: <a href="maps/ips-snap2snomed-extended.csv">utökad mappning</a>, <a href="maps/ips-snap2snomed.csv">första kandidatmappningen</a>.</p>
       <ul class="dialog-links">
-        <li><a href="https://docs.snomed.org/snomed-ct-user-guides/snap2snomed-user-guide/how-to-.../2.3-import-an-existing-map-file" target="_blank" rel="noreferrer">Import an existing map file</a></li>
-        <li><a href="https://docs.snomed.org/snomed-ct-user-guides/snap2snomed-user-guide/how-to-.../3-mapping-with-snap2snomed/3.7-relationship-types" target="_blank" rel="noreferrer">Relationship types</a></li>
-        <li><a href="https://docs.snomed.org/snomed-ct-user-guides/snap2snomed-user-guide/how-to-.../2.6-review-a-map" target="_blank" rel="noreferrer">Review a map</a></li>
-        <li><a href="https://docs.snomed.org/snomed-ct-user-guides/snap2snomed-user-guide/introduction/readme" target="_blank" rel="noreferrer">Snap2SNOMED user guide</a></li>
+        <li><a href="https://docs.snomed.org/snomed-ct-user-guides/snap2snomed-user-guide/how-to-.../2.3-import-an-existing-map-file" target="_blank" rel="noreferrer" data-i18n="snapLinkImport">Importera en befintlig mappningsfil</a></li>
+        <li><a href="https://docs.snomed.org/snomed-ct-user-guides/snap2snomed-user-guide/how-to-.../3-mapping-with-snap2snomed/3.7-relationship-types" target="_blank" rel="noreferrer" data-i18n="snapLinkRel">Relationstyper</a></li>
+        <li><a href="https://docs.snomed.org/snomed-ct-user-guides/snap2snomed-user-guide/how-to-.../2.6-review-a-map" target="_blank" rel="noreferrer" data-i18n="snapLinkReview">Granska en mappning</a></li>
+        <li><a href="https://docs.snomed.org/snomed-ct-user-guides/snap2snomed-user-guide/introduction/readme" target="_blank" rel="noreferrer" data-i18n="snapLinkGuide">Användarhandbok för Snap2SNOMED</a></li>
       </ul>
-      <label class="dialog-field" for="mapUrl">Map URL
+      <label class="dialog-field" for="mapUrl"><span data-i18n="mapUrlLabel">Mappnings-URL</span>
         <input id="mapUrl" type="url" placeholder="https://…" autocomplete="off" />
       </label>
-      <p class="dialog-or">or</p>
+      <p class="dialog-or" data-i18n="or">eller</p>
       <label class="dialog-file">
         <input id="mapFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" />
-        <span id="mapFileName">Choose a file</span>
+        <span id="mapFileName" data-i18n="chooseFile">Välj en fil</span>
       </label>
       <p id="mapStatus" class="dialog-status" hidden></p>
       <div class="dialog-actions">
-        <button type="button" id="mapCancel">Cancel</button>
-        <button type="button" id="mapGo">Load</button>
+        <button type="button" id="mapCancel" data-i18n="cancel">Avbryt</button>
+        <button type="button" id="mapGo" data-i18n="loadAction">Läs in</button>
       </div>
     </dialog>
     <div id="conceptPop" class="concept-pop" hidden>
-      <button type="button" class="pop-close" id="popClose" aria-label="Close">×</button>
+      <button type="button" class="pop-close" id="popClose" data-i18n-aria="close" aria-label="Stäng">×</button>
       <h3 id="popTitle"></h3>
       <p id="popCode"></p>
       <div id="popDescriptions"></div>
       <dl id="popFacts"></dl>
       <div id="popSources"></div>
       <div class="pop-actions">
-        <button type="button" id="popChildren">Add children</button>
-        <button type="button" id="popSiblings">Add siblings</button>
+        <button type="button" id="popChildren" data-i18n="addChildren">Lägg till underbegrepp</button>
+        <button type="button" id="popSiblings" data-i18n="addSiblings">Lägg till syskonbegrepp</button>
       </div>
       <p id="popGrowStatus" class="pop-grow-status"></p>
       <div id="popPick" hidden>
         <p id="popPickNote"></p>
         <div class="pop-pick-list" id="popPickList"></div>
         <div class="pop-pick-bar">
-          <button type="button" id="popPickAll">All</button>
-          <button type="button" id="popPickNone">None</button>
-          <button type="button" id="popPickAdd">Add selected</button>
+          <button type="button" id="popPickAll" data-i18n="pickAll">Alla</button>
+          <button type="button" id="popPickNone" data-i18n="pickNone">Inga</button>
+          <button type="button" id="popPickAdd" data-i18n="pickAdd">Lägg till valda</button>
         </div>
       </div>
-      <label class="pin-row">Pin in place
-        <button type="button" id="popPin" class="switch" role="switch" aria-checked="false" aria-label="Pin in place"></button>
+      <label class="pin-row"><span data-i18n="pinInPlace">Fäst på plats</span>
+        <button type="button" id="popPin" class="switch" role="switch" aria-checked="false" data-i18n-aria="pinInPlace" aria-label="Fäst på plats"></button>
       </label>
-      <label class="pin-row">Always show label
-        <button type="button" id="popLabel" class="switch" role="switch" aria-checked="false" aria-label="Always show label"></button>
+      <label class="pin-row"><span data-i18n="alwaysShowLabel">Visa alltid etikett</span>
+        <button type="button" id="popLabel" class="switch" role="switch" aria-checked="false" data-i18n-aria="alwaysShowLabel" aria-label="Visa alltid etikett"></button>
       </label>
     </div>
     <script type="module" src="/src/mapper.js"></script>

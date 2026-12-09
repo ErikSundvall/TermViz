@@ -90,11 +90,61 @@ h1 {
 
 .lede a { color: var(--teal-deep); }
 
+.topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+
 .stats {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   justify-content: flex-end;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--teal);
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+  flex: none;
+}
+
+.lang-icon {
+  width: 14px;
+  height: 14px;
+  margin: 0 4px 0 8px;
+  color: var(--teal-deep);
+  flex: none;
+}
+
+.lang-tog {
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lang-tog:hover:not(.is-on) {
+  background: rgba(15, 110, 107, 0.08);
+  color: var(--teal-deep);
+}
+
+.lang-tog.is-on {
+  background: var(--teal);
+  color: #fff;
+  border-left-color: var(--teal);
 }
 
 .chip {
@@ -118,6 +168,16 @@ main {
 
 #snomedPane { flex: 0 0 60%; min-height: 140px; }
 .pane-tree { flex: 1 1 0; min-height: 110px; }
+
+#bench.is-tree-hidden #snomedPane {
+  flex: 1 1 auto !important;
+  border-bottom: 0;
+}
+
+#bench.is-tree-hidden #splitter,
+#bench.is-tree-hidden .pane-tree {
+  display: none;
+}
 
 .splitter {
   flex: none;

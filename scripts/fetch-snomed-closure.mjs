@@ -8,6 +8,7 @@ import { descriptionsFromDesignations } from "../src/snomed-terms.js";
 const rootDir = path.resolve(import.meta.dirname, "..");
 const ONTOSERVER = "https://tx-nordics.fhir.org/fhir/r4";
 const SYSTEM = "http://snomed.info/sct";
+const SWEDISH_EDITION = "http://snomed.info/sct/45991000052106";
 const SNOMED_ROOT = "138875005";
 
 function parameterValue(parameter) {
@@ -18,8 +19,19 @@ function parseLookup(body) {
   const parameters = body?.parameter || [];
   const display = parameters.find((item) => item.name === "display");
   const parents = [];
+  const designations = [];
   let inactive = false;
   for (const parameter of parameters) {
+    if (parameter.name === "designation") {
+      const parts = {};
+      for (const part of parameter.part || []) {
+        if (part.name === "language") parts.language = part.valueCode || part.valueString || "";
+        else if (part.name === "use") parts.use = part.valueCoding || { code: part.valueCode || "", display: part.valueString || "" };
+        else if (part.name === "value") parts.value = part.valueString || "";
+      }
+      if (parts.value) designations.push(parts);
+      continue;
+    }
     if (parameter.name !== "property") continue;
     const parts = Object.fromEntries(
       (parameter.part || []).map((part) => [part.name, parameterValue(part)]),
@@ -32,6 +44,7 @@ function parseLookup(body) {
     display: display ? String(parameterValue(display) || "") : "",
     parents: [...new Set(parents)],
     inactive,
+    designations,
   };
 }
 
@@ -48,7 +61,46 @@ async function lookup(code) {
     return { code, display: known?.display || "", parents: [], inactive: false };
   }
   if (!response.ok) throw new Error(`Ontoserver ${response.status} for ${code}`);
-  return { code, ...parseLookup(await response.json()) };
+  const parsed = parseLookup(await response.json());
+  return { code, display: parsed.display, parents: parsed.parents, inactive: parsed.inactive };
+}
+
+async function lookupSwedish(code) {
+  const buildUrl = (version) => {
+    const url = new URL(`${ONTOSERVER}/CodeSystem/$lookup`);
+    url.searchParams.set("system", SYSTEM);
+    if (version) url.searchParams.set("version", version);
+    url.searchParams.set("code", code);
+    url.searchParams.set("property", "designation");
+    url.searchParams.set("displayLanguage", "sv");
+    url.searchParams.set("_format", "json");
+    return url;
+  };
+  let response = await fetch(buildUrl(SWEDISH_EDITION), {
+    headers: { Accept: "application/fhir+json", "Accept-Language": "sv" },
+  });
+  if (response.status === 404) {
+    response = await fetch(buildUrl(null), {
+      headers: { Accept: "application/fhir+json", "Accept-Language": "sv" },
+    });
+  }
+  if (response.status === 404) {
+    return { displaySv: "", descriptionsSv: [] };
+  }
+  if (!response.ok) throw new Error(`Ontoserver Swedish ${response.status} for ${code}`);
+  const parsed = parseLookup(await response.json());
+  const designations = [...parsed.designations];
+  if (parsed.display) {
+    designations.push({
+      language: "sv",
+      use: { code: "preferredForLanguage", display: "Preferred For Language" },
+      value: parsed.display,
+    });
+  }
+  return {
+    displaySv: parsed.display,
+    descriptionsSv: descriptionsFromDesignations(designations, { preferLang: "sv" }),
+  };
 }
 
 const optXml = fs.readFileSync(path.join(rootDir, "public/models/International_Patient_Summary.opt"), "utf8");
@@ -78,9 +130,11 @@ if (fs.existsSync(previousPath)) {
     concepts.set(String(concept.code), {
       code: String(concept.code),
       display: concept.display || "",
+      displaySv: concept.displaySv || "",
       parents: (concept.parents || []).map(String),
       inactive: Boolean(concept.inactive),
       descriptions: Array.isArray(concept.descriptions) ? concept.descriptions : undefined,
+      descriptionsSv: Array.isArray(concept.descriptionsSv) ? concept.descriptionsSv : undefined,
     });
   }
   for (const code of previous.seeds || []) seeds.add(String(code));
@@ -135,6 +189,18 @@ for (let index = 0; index < missingDescriptions.length; index += 25) {
 for (const item of list) {
   if (!Array.isArray(item.descriptions)) item.descriptions = [];
 }
+
+const needSwedish = list.filter((item) => !item.displaySv || !Array.isArray(item.descriptionsSv));
+for (let index = 0; index < needSwedish.length; index += 6) {
+  const batch = needSwedish.slice(index, index + 6);
+  const results = await Promise.all(batch.map(async (item) => ({ item, sv: await lookupSwedish(item.code) })));
+  for (const { item, sv } of results) {
+    item.displaySv = sv.displaySv || item.display;
+    item.descriptionsSv = sv.descriptionsSv;
+  }
+  process.stderr.write(`swedish ${Math.min(index + 6, needSwedish.length)}/${needSwedish.length}\n`);
+}
+
 const missing = list.filter((item) => !item.display);
 if (missing.length) {
   console.error("missing displays", missing.map((item) => item.code));
@@ -145,13 +211,16 @@ const payload = {
   system: SYSTEM,
   root: SNOMED_ROOT,
   edition: "http://snomed.info/sct/900000000000207008",
+  swedishEdition: SWEDISH_EDITION,
   seeds: [...seeds].sort(),
   concepts: list.map((item) => ({
     code: item.code,
     display: item.display,
+    displaySv: item.displaySv || item.display,
     parents: item.parents,
     inactive: item.inactive,
     descriptions: item.descriptions || [],
+    descriptionsSv: item.descriptionsSv || [],
   })),
 };
 const out = path.join(rootDir, "src/snomed-closure.json");
