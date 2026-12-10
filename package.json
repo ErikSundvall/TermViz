@@ -1,0 +1,22 @@
+{
+  "name": "termviz",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 44731 --strictPort",
+    "build": "vite build",
+    "pages": "TERMVIZ_BASE=/TermViz/ vite build && node scripts/copy-pages-extras.mjs",
+    "preview": "vite preview --host 0.0.0.0 --port 44731 --strictPort",
+    "check": "node scripts/check-model.mjs && node scripts/check-clusters.mjs && node scripts/check-middle-ellipsis.mjs",
+    "fetch-snomed": "node scripts/fetch-snomed-closure.mjs"
+  },
+  "dependencies": {
+    "d3": "7.9.2",
+    "d3-dag": "^1.3.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}
