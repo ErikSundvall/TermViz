@@ -2,7 +2,8 @@
     <head>
         <meta charset="utf-8">
         <title>AAU-template-format Converter</title>
-        <script src="./js/d3.v7.9.2.min.js"></script>
+        <script src="http://d3js.org/d3.v2.js"></script> 
+    	<!-- <script src="/static/js/d3/d3-2.8.0/d3.v2.js"></script> -->
         <style type="text/css">
 textarea
 {
@@ -32,7 +33,7 @@ textarea
  	 	
  	function parseAndConvert() {
  		var inString = d3.select("#inputTextarea").node().value; 		
- 		var parseResult = d3.csvParse(inString)
+ 		var parseResult = d3.csv.parse(inString)
  		console.log("parseResult:", parseResult); 
  		
  		var parentMap = { children: []}; // A map containing all nodes that have children

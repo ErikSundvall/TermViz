@@ -9,25 +9,51 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/mapper.css" />
   </head>
-  <body>
+  <body class="landing-page">
     <main class="landing">
       <p class="eyebrow">TermViz</p>
       <h1>Terminology, drawn.</h1>
       <p class="lede">
-        A D3 visualisation of SNOMED CT and openEHR templates. This copy uses D3 7.9.2.
-        The mapping bench reads the International Patient Summary with ehrtslib and draws
-        a saved SNOMED CT subset above the template.
+        Visualisations of SNOMED CT concept hierarchies and clinical template trees in the browser.
+        The 2026 additions use D3 7.9.2 alongside the preserved 2013 D3 v2 originals.
       </p>
-      <div class="cards">
-        <a href="%BASE_URL%termviz-mapper-test.html">
-          IPS mapping bench
-          <span>Patient Summary template below, SNOMED CT closure above. Five imperfect guesses on three nodes.</span>
-        </a>
-        <a href="%BASE_URL%termviz-test-1.html">
-          Original sample graph
-          <span>The 2013 cardiovascular example, redrawn with the D3 7 force layout, plus least common parent.</span>
-        </a>
-      </div>
+
+      <section class="landing-section">
+        <h2>2026 — Mapping bench &amp; D3 7</h2>
+        <div class="cards">
+          <a href="%BASE_URL%termviz-mapper-test.html">
+            SNOMED CT &amp; openEHR mapping bench
+            <span>International Patient Summary template below and SNOMED CT closure above (Sugiyama, tangled tree, and force layouts), Swedish &amp; English UI and terminology lookups, Snap2SNOMED candidate review, adjustable sidebar, and URL / postMessage handoff.</span>
+          </a>
+          <a href="%BASE_URL%termviz-test-1-d3v7.html">
+            Sample graph (D3 7 port)
+            <span>The 2013 cardiovascular fragment redrawn with the D3 7.9.2 force layout and least-common-parent highlight.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="landing-section landing-legacy">
+        <h2>Original 2013 TermViz (D3 v2)</h2>
+        <p class="section-note">Preserved untouched from the original 2013 research repository.</p>
+        <div class="cards">
+          <a href="%BASE_URL%termviz-test-1.html">
+            Original TermViz demo (<code>termviz-test-1.html</code>)
+            <span>The untouched 2013 cardiovascular SNOMED CT force graph and template dendrogram running on D3 v2.</span>
+          </a>
+          <a href="%BASE_URL%AAUtemplateConverter.html">
+            AAU template converter (<code>AAUtemplateConverter.html</code>)
+            <span>Original 2013 CSV-to-JSON template converter helper.</span>
+          </a>
+          <a href="%BASE_URL%LCP.html">
+            Least common parent prototype (<code>LCP.html</code>)
+            <span>Original 2013 SNOVIEW / least-common-parent page.</span>
+          </a>
+          <a href="%BASE_URL%LCP2.html">
+            Least common parent console demo (<code>LCP2.html</code>)
+            <span>Original 2013 console output demo for <code>least-common-parent.js</code>.</span>
+          </a>
+        </div>
+      </section>
     </main>
   </body>
 </html>

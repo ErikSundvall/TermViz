@@ -1258,6 +1258,13 @@ svg { display: block; }
 #snomedSvg .is-pinned .node-disk { stroke: var(--ink); stroke-width: 3; }
 #snomedSvg .force-arrow { fill: #6d7c7a; }
 
+html:has(body.landing-page),
+body.landing-page {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+}
+
 .landing {
   max-width: 760px;
   margin: 0 auto;
@@ -1265,7 +1272,26 @@ svg { display: block; }
 }
 
 .landing h1 { font-size: 48px; }
-.cards { display: grid; gap: 14px; margin-top: 22px; }
+.landing-section { margin-top: 28px; }
+.landing-legacy {
+  margin-top: 36px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.landing-section h2 {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--teal-deep);
+  margin: 0 0 6px;
+}
+.section-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cards { display: grid; gap: 14px; margin-top: 14px; }
+.landing-legacy .cards { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .cards a {
   display: block;
   text-decoration: none;
@@ -1275,7 +1301,10 @@ svg { display: block; }
   border-radius: 16px;
   padding: 16px 18px;
   box-shadow: var(--shadow);
+  transition: border-color 0.15s ease;
 }
+.cards a:hover { border-color: var(--teal); }
+.cards a code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.92em; }
 .cards a span { display: block; color: var(--muted); margin-top: 4px; }
 
 .concept-pop {

@@ -721,6 +721,63 @@ try {
     await popup.close();
     await host.close();
   }
+
+  // 8. Landing page sections, D3 7 sample graph, and preserved 2013 D3 v2 page
+  {
+    const { page, errors } = await open(`${APP}/`, null);
+    await page.waitForSelector(".landing-legacy");
+    const landing = await page.evaluate(() => {
+      const hrefs = [...document.querySelectorAll(".cards a")].map((a) => a.getAttribute("href"));
+      const headings = [...document.querySelectorAll(".landing-section h2")].map((h) => h.textContent?.trim() || "");
+      return { hrefs, headings };
+    });
+    const expectedHrefs = [
+      "termviz-mapper-test.html",
+      "termviz-test-1-d3v7.html",
+      "termviz-test-1.html",
+      "AAUtemplateConverter.html",
+      "LCP.html",
+      "LCP2.html",
+    ];
+    check(
+      "landing page separates 2026 additions from Original 2013 TermViz links",
+      landing.headings.some((h) => /2026/.test(h)) &&
+        landing.headings.some((h) => /Original 2013 TermViz/.test(h)) &&
+        expectedHrefs.every((suffix) => landing.hrefs.some((h) => h?.endsWith(suffix))) &&
+        errors.length === 0,
+      JSON.stringify({ ...landing, errors }),
+    );
+    if (SHOT) {
+      await page.screenshot({ path: "/tmp/termviz-landing.png", fullPage: true });
+    }
+    await page.close();
+
+    const d3v7 = await open(`${APP}/termviz-test-1-d3v7.html`, null);
+    await d3v7.page.waitForFunction(() => document.querySelectorAll("#forceSvg circle").length > 0, null, { timeout: 20000 });
+    const d3v7Info = await d3v7.page.evaluate(() => ({
+      circles: document.querySelectorAll("#forceSvg circle").length,
+      linksToOriginal: Boolean(document.querySelector('a[href$="termviz-test-1.html"]')),
+    }));
+    check(
+      "D3 7 sample graph loads at termviz-test-1-d3v7.html and links to untouched 2013 page",
+      d3v7Info.circles > 0 && d3v7Info.linksToOriginal && d3v7.errors.length === 0,
+      JSON.stringify({ ...d3v7Info, errors: d3v7.errors }),
+    );
+    await d3v7.page.close();
+
+    const orig = await open(`${APP}/termviz-test-1.html`, null);
+    await orig.page.waitForFunction(() => document.querySelectorAll("#mainVis circle").length > 0, null, { timeout: 20000 });
+    const origInfo = await orig.page.evaluate(() => ({
+      title: document.title,
+      nodes: document.querySelectorAll("#mainVis circle").length,
+    }));
+    check(
+      "untouched 2013 D3 v2 page renders at termviz-test-1.html",
+      origInfo.title === "TermViz.js Test1" && origInfo.nodes > 0 && orig.errors.length === 0,
+      JSON.stringify({ ...origInfo, errors: orig.errors }),
+    );
+    await orig.page.close();
+  }
 } finally {
   await browser.close();
   cors.close();
