@@ -1199,7 +1199,7 @@ svg { display: block; }
 .tpl-node.is-pair > circle:not(.node-hit) { stroke: var(--ink) !important; stroke-width: 3.4px !important; }
 .tree-label { font-size: 11px; pointer-events: none; }
 .tree-label.ink { pointer-events: painted; }
-.tree-label.shadow { stroke: #fff; stroke-width: 3px; stroke-opacity: 0.92; }
+.tree-label.shadow { fill: #fff; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; stroke-opacity: 0.92; }
 .tree-label.ink { fill: var(--ink); }
 .tpl-node.is-selected .tree-label, .tpl-node.is-on .tree-label, .tpl-node.has-suggestions .tree-label, .tpl-node.is-pair .tree-label { font-weight: 650; }
 .tree-toggle { font-size: 14px; fill: var(--muted); cursor: pointer; }
@@ -1247,9 +1247,9 @@ svg { display: block; }
 #snomedSvg .is-label-off.is-incoming .force-label,
 #snomedSvg .is-label-off.is-outgoing .force-label,
 #snomedSvg .is-label-off.is-pinned .force-label { display: inline; }
-#snomedSvg .force-label.shadow { stroke: #fff; stroke-width: 3px; stroke-opacity: 0.92; }
+#snomedSvg .force-label.shadow { fill: #fff; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; stroke-opacity: 0.92; }
 #snomedSvg .force-label.ink { fill: #1c2430; }
-#snomedSvg .is-lcp .force-label.ink { font-size: 13px; font-weight: 700; }
+#snomedSvg .is-lcp .force-label { font-size: 13px; font-weight: 700; }
 #snomedSvg .is-active .node-disk { stroke: #c46b1a !important; stroke-width: 3.2px !important; }
 #snomedSvg .is-incoming .node-disk { stroke: #8a7408 !important; stroke-width: 2.8px !important; }
 #snomedSvg .is-outgoing .node-disk { stroke: #c45a5a !important; stroke-width: 2.8px !important; }

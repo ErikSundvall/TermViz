@@ -615,6 +615,12 @@ try {
       }));
       const sBox = splitter?.getBoundingClientRect();
       const gBox = grip?.getBoundingClientRect();
+      const lcpShadow = document.querySelector("#snomedSvg .is-lcp .force-label.shadow");
+      const lcpInk = document.querySelector("#snomedSvg .is-lcp .force-label.ink");
+      const shadowStyle = lcpShadow ? getComputedStyle(lcpShadow) : null;
+      const inkStyle = lcpInk ? getComputedStyle(lcpInk) : null;
+      const shadowBox = lcpShadow?.getBoundingClientRect();
+      const inkBox = lcpInk?.getBoundingClientRect();
       return {
         splitterVisible: Boolean(sBox && sBox.width > 0 && sBox.height > 100),
         gripVisible: Boolean(gBox && gBox.width >= 10 && gBox.height >= 30),
@@ -622,6 +628,15 @@ try {
         splitterCenterY: sBox ? sBox.top + sBox.height / 2 : 0,
         shelfWidth: Math.round(shelf?.getBoundingClientRect().width || 0),
         terms,
+        lcp: lcpShadow && lcpInk
+          ? {
+              shadowFont: `${shadowStyle.fontSize}/${shadowStyle.fontWeight}`,
+              inkFont: `${inkStyle.fontSize}/${inkStyle.fontWeight}`,
+              dx: Math.abs((shadowBox.left + shadowBox.width / 2) - (inkBox.left + inkBox.width / 2)),
+              dy: Math.abs((shadowBox.top + shadowBox.height / 2) - (inkBox.top + inkBox.height / 2)),
+              dw: Math.abs(shadowBox.width - inkBox.width),
+            }
+          : null,
       };
     });
 
@@ -649,6 +664,17 @@ try {
       "vertical sidebar splitter handle is visible",
       initialInfo.splitterVisible && initialInfo.gripVisible,
       JSON.stringify({ shelfWidth: initialInfo.shelfWidth, splitterVisible: initialInfo.splitterVisible, gripVisible: initialInfo.gripVisible }),
+    );
+    check(
+      "bold LCP label shadow halo matches ink font and aligns centered",
+      Boolean(
+        initialInfo.lcp &&
+          initialInfo.lcp.shadowFont === "13px/700" &&
+          initialInfo.lcp.inkFont === "13px/700" &&
+          initialInfo.lcp.dx <= 1 &&
+          initialInfo.lcp.dy <= 1,
+      ),
+      JSON.stringify(initialInfo.lcp),
     );
 
     await popup.mouse.move(initialInfo.splitterCenterX, initialInfo.splitterCenterY);
