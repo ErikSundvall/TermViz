@@ -85,9 +85,9 @@ TermViz is based on mostly publicly funded research and is free to use for any p
 
 Further context is in chapter 3.1 of Erik Sundvall’s thesis, [urn:nbn:se:liu:diva-87693](http://urn.kb.se/resolve?urn=urn:nbn:se:liu:diva-87693).
 
-## Licence
+## Licence for the original TermViz parts
 
-MIT. Copyright (C) 2013 Erik Sundvall & Anne Randorff Rasmussen. The 2026 mapping bench is part of the same project.
+MIT. Copyright (C) 2013 Erik Sundvall & Anne Randorff Rasmussen. (The 2026 mapping bench builds on that project.)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
