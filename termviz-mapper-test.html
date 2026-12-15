@@ -13,7 +13,7 @@
     <header class="topbar">
       <div class="brand">
         <a class="brand-mark" href="%BASE_URL%" data-i18n="brandMark">TERMVIZ DEMO v2</a>
-        <a class="brand-help" id="handoffDocs" href="%BASE_URL%mapper-handoff.md" target="_blank" rel="noreferrer" data-i18n="handoffDocs">Koppla från annan app</a>
+        <a class="brand-help" id="handoffDocs" href="%BASE_URL%mapper-handoff.html" target="_blank" rel="noreferrer" data-i18n="handoffDocs">Koppla från annan app</a>
       </div>
       <div class="topbar-right">
         <div class="stats" id="stats"></div>
@@ -46,8 +46,12 @@
         </div>
         <div class="snomed-body">
           <div class="viewport" id="snomedViewport">
-            <div class="empty" id="snomedEmpty">
+            <div class="empty" id="snomedEmpty" hidden>
               <p data-i18n="snomedEmpty">Slå på en kategori i listan.</p>
+            </div>
+            <div class="loading-overlay" id="snomedLoading" role="status" aria-live="polite" hidden>
+              <span class="loading-spinner" aria-hidden="true"></span>
+              <span class="loading-text" id="snomedLoadingText" data-i18n="loading">Läser in…</span>
             </div>
             <svg id="snomedSvg" role="img" data-i18n-aria="snomedPaneLabel" aria-label="SNOMED CT-graf"></svg>
             <div class="zoom-controls" data-i18n-aria="snomedZoomLabel" aria-label="Zooma i SNOMED">
@@ -69,12 +73,12 @@
           </aside>
         </div>
       </section>
-      <div id="splitter" class="splitter" role="separator" aria-orientation="horizontal" aria-valuemin="18" aria-valuemax="82" aria-valuenow="60" data-i18n-aria="splitterLabel" aria-label="Ändra storlek på SNOMED- och mallpanelerna" tabindex="0"></div>
+      <div id="splitter" class="splitter" role="separator" aria-orientation="horizontal" aria-valuemin="18" aria-valuemax="82" aria-valuenow="60" data-i18n-aria="splitterLabel" aria-label="Ändra storlek på SNOMED- och mallpanelerna" tabindex="0"><span class="splitter-grip" aria-hidden="true"><span></span><span></span><span></span></span></div>
       <section class="pane pane-tree" data-i18n-aria="templatePaneLabel" aria-label="Mallen International Patient Summary">
         <div class="tool-bar">
           <div class="template-load">
             <h2 data-i18n="templateHeading">Mall</h2>
-            <span class="template-now" id="templateNow" title="International Patient Summary">International Patient Summary</span>
+            <span class="template-now" id="templateNow"></span>
             <button type="button" id="loadTemplate" data-i18n="loadTemplate">Läs in mall</button>
             <button type="button" id="loadMap" data-i18n="loadMap">Läs in mappningsförslag</button>
             <button type="button" id="treeSide" class="rotate-tree" aria-label="Rotera träd. Roten är längst ned.">

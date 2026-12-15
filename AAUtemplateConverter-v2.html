@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AAU-template-format Converter v2</title>
+    <script src="./js/d3.v2.min.js"></script>
+    <style type="text/css">
+      body { font-family: system-ui, -apple-system, sans-serif; margin: 16px; }
+      .v2-note { margin-bottom: 12px; padding: 8px 12px; background: #f4f6f7; border: 1px solid #d0d7de; border-radius: 6px; font-size: 13px; }
+      .v2-note a { color: #0f6e6b; }
+      textarea { width: 100%; font-family: monospace; font-size: 12.5px; }
+    </style>
+  </head>
+  <body>
+    <div class="v2-note">
+      <strong>AAUtemplateConverter v2</strong> — uses bundled local D3 v2 (<code>./js/d3.v2.min.js</code>) instead of the dead <code>http://d3js.org/d3.v2.js</code> link.
+      <a href="index.html">← TermViz home</a> · <a href="AAUtemplateConverter.html">Original 2013 AAUtemplateConverter.html</a>
+    </div>
+    <h1>AAUtemplateConverter v2</h1>
+    <p>Input:<br />
+      <textarea id="inputTextarea" rows="15">"organisation","template_ID","speciality_overview","speciality_specific","interface_term","datatype","h1","h2","h3","h4","concept_ID","sct_uk","sct_s","description","precise match"
+"Testby hospital",2,"generel","example","Phys","free_text",1,,,,405279007,"Attending physician",,,0
+"Testby hospital",2,"generel","example","Trial Subject","free_text",2,,,,110465008,"Clinical trials",,,0
+"Testby hospital",2,"generel","example","Anamnesis","organiser",5,,,,84100007,"History taking",,,1
+"Testby hospital",2,"generel","example","Intro","free_text",5,1,,,365854008,"History finding",,,0
+"Testby hospital",2,"generel","example","Allergy","list_one",5,2,,,106190000,"Allergic state",,,1
+"Testby hospital",2,"generel","example","Prev Hist","free_text",5,3,,,417662000,"History of clinical finding in subject",,,1
+"Testby hospital",2,"generel","example","Predisp","free_text",5,4,,,47708004,"Genetic predisposition","genetisk predisposition","tvivl om hvilken SCT-kode",0
+</textarea>
+    </p>
+
+    <button id="convresionButton" type="button" onclick="parseAndConvert()">Convert CSV above to a JSON tree structure</button>
+
+    <p>Output:<br />
+      <textarea id="outputTextarea" rows="15"></textarea>
+    </p>
+
+    <script type="text/javascript">
+      function parseAndConvert() {
+        var inString = d3.select("#inputTextarea").node().value;
+        var parseResult = d3.csv.parse(inString);
+        var parentMap = { children: [] };
+        var totalMap = {};
+
+        parseResult.forEach(function (d) {
+          if (!parentMap[d.template_ID]) {
+            parentMap[d.template_ID] = {
+              id: d.template_ID,
+              datatype: "template_root",
+              name: d.organisation + " || " + d.speciality_overview + " || " + d.speciality_specific
+            };
+            parentMap.children.push(parentMap[d.template_ID]);
+          }
+
+          var id = d.template_ID + "." + d.h1;
+          if (d.h2) id = id + "." + d.h2;
+          if (d.h3) id = id + "." + d.h3;
+          if (d.h4) id = id + "." + d.h4;
+
+          var parentId = id.substring(0, id.lastIndexOf("."));
+          d.id = id;
+          d.parentId = parentId;
+
+          var newNode = {
+            id: id,
+            name: d.interface_term,
+            datatype: d.datatype,
+            description: d.description,
+            precise_match: d["precise match"]
+          };
+          if (d.concept_ID && d.concept_ID > 1000) {
+            newNode.sctid = d.concept_ID;
+          } else {
+            newNode.SPECIAL_CONCEPT_ID = d.concept_ID;
+          }
+
+          totalMap[id] = newNode;
+          if (!parentMap[parentId]) parentMap[parentId] = totalMap[parentId];
+          if (!parentMap[parentId].children) parentMap[parentId].children = [];
+          parentMap[parentId].children.push(newNode);
+        });
+
+        d3.select("#outputTextarea").node().value = JSON.stringify(parentMap, null, 2);
+      }
+    </script>
+  </body>
+</html>

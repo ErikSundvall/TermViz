@@ -10,6 +10,8 @@ import { buildMiddleCandidate, splitGraphemes, truncateMiddle } from "./middle-e
 const snomedSvg = document.querySelector("#snomedSvg");
 const treeSvg = document.querySelector("#treeSvg");
 const snomedEmpty = document.querySelector("#snomedEmpty");
+const snomedLoading = document.querySelector("#snomedLoading");
+const snomedLoadingText = document.querySelector("#snomedLoadingText");
 const snomedCaption = document.querySelector("#snomedCaption");
 const stats = document.querySelector("#stats");
 const detail = document.querySelector("#detail");
@@ -54,12 +56,41 @@ const state = {
   expandedClusters: new Set(),
   viaPostMessage: false,
   treeHidden: false,
+  loading: false,
+  loadingKey: "loading",
+  awaitingHandoff: false,
   captionBase: "",
   lastHandoff: null,
 };
 
 function tr(key, params) {
   return t(state.lang, key, params);
+}
+
+let loadingTimer = 0;
+
+function setLoading(on, messageKey = "loading") {
+  window.clearTimeout(loadingTimer);
+  loadingTimer = 0;
+  state.loading = Boolean(on);
+  if (on) {
+    state.loadingKey = messageKey;
+    const text = tr(messageKey);
+    if (snomedLoadingText) snomedLoadingText.textContent = text;
+    state.captionBase = text;
+    if (snomedCaption) snomedCaption.textContent = text;
+    if (snomedEmpty) snomedEmpty.hidden = true;
+    loadingTimer = window.setTimeout(() => {
+      loadingTimer = 0;
+      if (state.loading && snomedLoading) snomedLoading.hidden = false;
+    }, 150);
+    return;
+  }
+  if (snomedLoading) snomedLoading.hidden = true;
+  if (!state.model) {
+    state.captionBase = "";
+    if (snomedCaption) snomedCaption.textContent = "";
+  }
 }
 
 applyDomI18n(state.lang);
@@ -159,7 +190,7 @@ function displayTree() {
 }
 
 function findNode(id) {
-  if (!id) return null;
+  if (!id || !state.model?.tree) return null;
   let found = null;
   (function walk(node) {
     if (node.id === id) found = node;
@@ -323,6 +354,7 @@ function bindingOn(node, code) {
 }
 
 function bindingNodes() {
+  if (!state.model?.tree) return [];
   const nodes = [];
   (function walk(node, ancestors) {
     if (bindingEntries(node).length) nodes.push({ node, ancestors });
@@ -562,6 +594,11 @@ function bindBranch(entry) {
 }
 
 function renderDetail() {
+  if (!state.model) {
+    detail.innerHTML = "";
+    drawSuggestionLines();
+    return;
+  }
   const suggestions = state.model?.suggestions?.attached || [];
   const master = masterState();
   const blocks = suggestions.map(nodeBlock).join("");
@@ -596,7 +633,7 @@ function renderDetail() {
 }
 
 function renderTree() {
-  if (state.treeHidden) {
+  if (state.treeHidden || !state.model?.tree) {
     d3.select(treeSvg).selectAll("*").remove();
     drawSuggestionLines();
     return;
@@ -1006,6 +1043,7 @@ function forceOptions() {
 }
 
 async function refreshGraph() {
+  if (!state.model) return null;
   const token = ++state.snomedToken;
   const lang = state.lang;
   const unique = [...new Set([
@@ -1447,7 +1485,7 @@ function syncShelfToggleLabel() {
 }
 
 function fitTree() {
-  if (state.treeHidden) return;
+  if (state.treeHidden || !state.model) return;
   // A short list is not blown up to fill the panel.
   const maxScale = state.model?.kind === "list" ? 1.4 : 8;
   requestAnimationFrame(() => zoomGraph(treeSvg, "fit", maxScale));
@@ -1610,7 +1648,7 @@ function isSingleNodeModel(model) {
 }
 
 function syncTreePaneVisibility() {
-  const hide = isHostedByAnotherApp() && isSingleNodeModel(state.model);
+  const hide = isHostedByAnotherApp() && (state.awaitingHandoff || isSingleNodeModel(state.model));
   state.treeHidden = hide;
   const bench = document.querySelector("#bench");
   const splitter = document.querySelector("#splitter");
@@ -1626,6 +1664,12 @@ async function setLanguage(nextLang, { persist = true } = {}) {
   state.lang = lang;
   if (persist) persistLang(lang);
   applyDomI18n(lang);
+  if (state.loading) {
+    const loadingText = tr(state.loadingKey || "loading");
+    if (snomedLoadingText) snomedLoadingText.textContent = loadingText;
+    state.captionBase = loadingText;
+    if (snomedCaption) snomedCaption.textContent = loadingText;
+  }
   if (state.model?.kind === "list") {
     const sources = state.model.sourceCount ?? state.model.suggestions?.attached?.length ?? 0;
     const title = listModelTitle(sources);
@@ -1648,6 +1692,7 @@ async function setLanguage(nextLang, { persist = true } = {}) {
   placeSearch();
   syncShelfToggleLabel();
   refreshHandoffMessage();
+  if (!state.model) return;
   renderStats();
   renderTree();
   renderDetail();
@@ -1937,6 +1982,8 @@ function wireChrome() {
   }
   splitter.addEventListener("pointerdown", (event) => {
     dragging = true;
+    splitter.classList.add("is-resizing");
+    document.body.classList.add("is-pane-resizing");
     splitter.setPointerCapture(event.pointerId);
     splitFromPointer(event);
   });
@@ -1946,6 +1993,8 @@ function wireChrome() {
   function endSplit() {
     if (!dragging) return;
     dragging = false;
+    splitter.classList.remove("is-resizing");
+    document.body.classList.remove("is-pane-resizing");
     relayout();
   }
   splitter.addEventListener("pointerup", endSplit);
@@ -2118,8 +2167,6 @@ for (const element of [document.querySelector("#snomedViewport"), document.query
   element?.addEventListener("scroll", drawSuggestionLines, { passive: true });
 }
 snomedSvg.addEventListener("termviz-view", scheduleLines);
-state.captionBase = tr("readingIps");
-snomedCaption.textContent = state.captionBase;
 
 function templateLabel(id) {
   const text = String(id || tr("templateHeading"));
@@ -2228,6 +2275,8 @@ async function loadFromDialog() {
     const graphError = await showModel(model);
     if (graphError) throw graphError;
     state.userTemplate = true;
+    state.awaitingHandoff = false;
+    setLoading(false);
     if (urlField) urlField.value = "";
     if (fileField) fileField.value = "";
     const fileName = document.querySelector("#templateFileName");
@@ -2444,7 +2493,7 @@ async function applyListRows(rows) {
 // just because the default template was not chosen explicitly.
 async function applyIncomingMap(rows, { listOnly = false, handoff = false } = {}) {
   const templateGiven = state.userTemplate;
-  if (listOnly || (handoff && !templateGiven) || (!templateGiven && !rows.some((row) => isOpenEhrPath(row.sourceCode)))) {
+  if (listOnly || (handoff && !templateGiven) || (!state.model?.tree && !templateGiven) || (!templateGiven && !rows.some((row) => isOpenEhrPath(row.sourceCode)))) {
     return applyListRows(rows);
   }
   if (state.model?.kind === "list" && state.templateModel) await showModel(state.templateModel);
@@ -2494,6 +2543,8 @@ async function loadMapFromDialog() {
     }
     mapMessage(tr("matchingAndLookup"), false);
     const result = await applyIncomingMap(parseSnapMap(text));
+    state.awaitingHandoff = false;
+    setLoading(false);
     if (fileField) fileField.value = "";
     const fileName = document.querySelector("#mapFileName");
     if (fileName) fileName.textContent = tr("chooseFile");
@@ -2682,6 +2733,8 @@ window.addEventListener("message", (event) => {
     return;
   }
   enqueueHandoff(async () => {
+    state.awaitingHandoff = false;
+    if (!state.model) setLoading(true, "loading");
     try {
       const requestedLang = normalizeLang(data.lang);
       if (requestedLang && requestedLang !== state.lang) {
@@ -2703,6 +2756,9 @@ window.addEventListener("message", (event) => {
       const msg = describeError(error);
       setHandoff(() => msg, true);
       reply(event, withId({ type: "termviz:map-error", message: msg }));
+    } finally {
+      setLoading(false);
+      syncTreePaneVisibility();
     }
   }).catch(() => {});
 });
@@ -2728,21 +2784,37 @@ async function startFromUrl() {
   let templateFailed = false;
   try {
     if (templateParam) {
+      setLoading(true, "loading");
       try {
         const model = await loadTemplateFromUrl(httpUrl(templateParam));
         const graphError = await showModel(model);
         if (graphError) throw graphError;
         state.userTemplate = true;
+        if (!mapParam) setLoading(false);
       } catch (error) {
         templateFailed = true;
         const msg = describeError(error);
         setHandoff(() => tr("templateParamFailed", { error: msg }), true);
         await showModel(await loadIpsModel());
+        setLoading(false);
       }
+    } else if (mapParam) {
+      setLoading(true, "loading");
+      syncTreePaneVisibility();
+    } else if (isHostedByAnotherApp()) {
+      state.awaitingHandoff = true;
+      syncTreePaneVisibility();
+      setLoading(true, "loading");
     } else {
-      await showModel(await loadIpsModel());
+      setLoading(true, "readingIps");
+      try {
+        await showModel(await loadIpsModel());
+      } finally {
+        setLoading(false);
+      }
     }
   } catch (error) {
+    setLoading(false);
     errorBox.hidden = false;
     errorBox.textContent = describeError(error);
     state.captionBase = tr("templateUnreadable");
@@ -2763,11 +2835,13 @@ async function startFromUrl() {
     } catch (error) {
       const msg = describeError(error);
       setHandoff(() => tr("mapParamFailed", { error: msg }), true);
+    } finally {
+      setLoading(false);
     }
   });
 }
 
-announceReady();
 startFromUrl();
+announceReady();
 
 window.addEventListener("resize", () => relayout());
