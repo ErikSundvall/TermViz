@@ -6,15 +6,16 @@ The bench is a static web page. It runs entirely in the browser; there is no ser
 
 ## Where the code is
 
-- Repository: <https://github.com/erik-sundvalls-bots/TermViz> (MIT licence)
-- Page: `termviz-mapper-test.html`, published at <https://erik-sundvalls-bots.github.io/TermViz/termviz-mapper-test.html>
+- Formatted HTML version: <https://eriksundvall.github.io/TermViz/mapper-handoff.html>
+- Repository: <https://github.com/ErikSundvall/TermViz> (MIT licence)
+- Page: `termviz-mapper-test.html`, published at <https://eriksundvall.github.io/TermViz/termviz-mapper-test.html>
 - Logic: `src/mapper.js`
 - Snap2SNOMED reader and writer: `src/snap2snomed.js`
 - Run it locally: `npm install`, then `npm run dev` (port 44731, open `/termviz-mapper-test.html`)
 
 ## Using it by hand
 
-The page opens on the International Patient Summary template with a sample set of suggestions.
+When opened directly with no query parameters or host window, the page opens on the International Patient Summary template with a sample set of suggestions.
 
 - **Load template** takes an openEHR template (OPT, OET, web template JSON or ADL), as a file or from a URL.
 - **Load mapping suggestions** takes a Snap2SNOMED CSV or TSV, as a file or from a URL. The columns are:
@@ -34,14 +35,16 @@ The page opens on the International Patient Summary template with a sample set o
 
 There is no server API, and a POST cannot be used: the page is static, and GitHub Pages answers a POST with `405`. Use one of the two ways below, or load a file by hand.
 
+When launched with `?map=`, `?template=`, or hosted inside another application (`window.open` / `<iframe>`), the bench skips loading the default International Patient Summary example and displays a **Loading…** indicator (after a brief delay) until the supplied template, map, or `termviz:load-map` message arrives.
+
 ### 1. A link: `?map=<url>`
 
 ```
-https://erik-sundvalls-bots.github.io/TermViz/termviz-mapper-test.html?map=https%3A%2F%2Fexample.org%2Fmy-map.csv
+https://eriksundvall.github.io/TermViz/termviz-mapper-test.html?map=https%3A%2F%2Fexample.org%2Fmy-map.csv
 ```
 
 - The address is URL-encoded and must be `http` or `https`.
-- The page fetches it with GET after the template has loaded and applies it like **Load mapping suggestions**. If the fetch fails, or the file is not a map, the reason is shown under the header.
+- The page skips loading the default IPS example, fetches the map with GET, and applies it like **Load mapping suggestions**. If the fetch fails, or the file is not a map, the reason is shown under the header.
 - Optional `?template=<url>` loads a template from a URL in place of the International Patient Summary, like **Load template**. If it cannot be loaded, the page falls back to the International Patient Summary and skips the map.
 - **CORS:** the map must be readable from another origin, so your server has to send `Access-Control-Allow-Origin`. GitHub Pages and raw.githubusercontent.com do. If you cannot send that header, use postMessage with the CSV text instead.
 - Optional `?list=1` (or `?mode=list`) shows the map as a plain list; see below.
@@ -49,7 +52,7 @@ https://erik-sundvalls-bots.github.io/TermViz/termviz-mapper-test.html?map=https
 
 ### 2. postMessage
 
-Open the bench in a popup or an iframe and send it a message. The bench posts `{ type: "termviz:ready" }` to `window.opener` and `window.parent` as soon as it listens. A map that arrives earlier is queued until the page is ready.
+Open the bench in a popup or an iframe and send it a message. When hosted inside another window, the bench skips loading the default IPS example, stays in a loading state with the bottom tree pane hidden, and posts `{ type: "termviz:ready" }` to `window.opener` and `window.parent` as soon as it listens. A map that arrives earlier is queued until the page is ready.
 
 | Message | Direction | Shape |
 | --- | --- | --- |
@@ -62,7 +65,7 @@ Open the bench in a popup or an iframe and send it a message. The bench posts `{
 `attached` is the number of items that received suggestions, `skipped` the number of rows left out because their SNOMED CT code is inactive or unknown, and `missing` the source paths that are not in the loaded template. A `load-map` message may carry an `id`, which is echoed in the reply, and `listOnly: true` to force the list view. The reply goes to the sender, with the sender's origin as target. Other message types are ignored, and a message can only load a map.
 
 ```js
-const origin = "https://erik-sundvalls-bots.github.io";
+const origin = "https://eriksundvall.github.io";
 const bench = window.open(`${origin}/TermViz/termviz-mapper-test.html`);
 
 window.addEventListener("message", (event) => {
@@ -89,7 +92,7 @@ A map handed over by your application (`?map=` or a `termviz:load-map` message) 
 1. no template was supplied: no working `?template=`, and none loaded with **Load template**. This is the case even when every `source_code` is an openEHR path that exists in the default International Patient Summary template, so opening `termviz-mapper-test.html?map=<url>` shows the list, not IPS;
 2. the caller asks for it: `?list=1`, `?mode=list` or `listOnly: true`, also when a template was supplied.
 
-To match the map against a template, supply the template too: `?template=<url>&map=<url>`, or load the template with **Load template** first. If `?template=` cannot be loaded, the page falls back to the default template and does not load the map. A page opened without any query parameters still shows the default International Patient Summary template with its sample suggestions.
+To match the map against a template, supply the template too: `?template=<url>&map=<url>`, or load the template with **Load template** first. If `?template=` cannot be loaded, the page falls back to the default template and does not load the map. A page opened directly without query parameters or a host window still shows the default International Patient Summary template with its sample suggestions.
 
 The **Load mapping suggestions** dialog on the page is different: it attaches the map to the template currently shown, which may be the default IPS. It switches to a list only when the codes do not fit the template shown and no template was chosen explicitly.
 

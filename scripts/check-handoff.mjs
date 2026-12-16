@@ -33,12 +33,63 @@ const NO_MATCH = [HEADER,
   "openEHR-EHR-OBSERVATION.not_in_ips.v1/data[at0001]/events[at0002]/data[at0003]/items[at0004],Pulse,78564009,Pulse rate (observable entity),TARGET_EQUIVALENT",
   ""].join("\n");
 
-// Other origins: 45002 allows CORS and hosts the map, the host page and the iframe host; 45003 does not allow CORS.
+const MOCK_FHIR_SCT = {
+  "281233007": { en: "Cardiovascular structure of trunk (body structure)", sv: "Kardiovaskulär struktur i bål (kroppsstruktur)", parents: ["22943007", "281827007"] },
+  "22943007": { en: "Trunk structure (body structure)", sv: "Bålstruktur (kroppsstruktur)", parents: ["38866009"] },
+  "38866009": { en: "Body part structure (body structure)", sv: "Kroppsdelsstruktur (kroppsstruktur)", parents: ["52530000"] },
+  "52530000": { en: "Body region structure (body structure)", sv: "Kroppsregionsstruktur (kroppsstruktur)", parents: ["91723000"] },
+  "281827007": { en: "Regional cardiovascular structure (body structure)", sv: "Regional kardiovaskulär struktur (kroppsstruktur)", parents: ["113257007"] },
+  "113257007": { en: "Structure of cardiovascular system (body structure)", sv: "Kardiovaskulärt system, struktur (kroppsstruktur)", parents: ["91689009"] },
+  "91689009": { en: "Body system structure (body structure)", sv: "Kroppssystemstruktur (kroppsstruktur)", parents: ["91723000"] },
+  "59820001": { en: "Blood vessel structure (body structure)", sv: "Blodkärlsstruktur (kroppsstruktur)", parents: ["87784001", "113257007", "113343008"] },
+  "87784001": { en: "Soft tissues (body structure)", sv: "Mjukdelar (kroppsstruktur)", parents: ["85756007"] },
+  "85756007": { en: "Body tissue structure (body structure)", sv: "Vävnadsstruktur (kroppsstruktur)", parents: ["91723000"] },
+  "113343008": { en: "Body organ structure (body structure)", sv: "Organstruktur (kroppsstruktur)", parents: ["91723000"] },
+  "91723000": { en: "Anatomical structure (body structure)", sv: "Anatomisk struktur (kroppsstruktur)", parents: ["91722005", "442083009"] },
+  "91722005": { en: "Physical anatomical entity (body structure)", sv: "Fysisk anatomisk entitet (kroppsstruktur)", parents: ["123037004"] },
+  "442083009": { en: "Anatomical or acquired body structure (body structure)", sv: "Anatomisk eller förvärvad kroppsstruktur (kroppsstruktur)", parents: ["123037004"] },
+  "123037004": { en: "Body structure (body structure)", sv: "Kroppsstruktur (kroppsstruktur)", parents: ["138875005"] },
+  "138875005": { en: "SNOMED CT Concept (SNOMED RT+CTV3)", sv: "SNOMED CT-begrepp", parents: [] },
+};
+
+// Other origins: 45002 allows CORS and hosts the map, mock FHIR R4, the host page and the iframe host; 45003 does not allow CORS.
 function serve(port, cors) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const headers = { "content-type": "text/plain" };
       if (cors) headers["access-control-allow-origin"] = "*";
+      if (cors && req.url.startsWith("/fhir/CodeSystem/$lookup")) {
+        const u = new URL(req.url, `http://127.0.0.1:${port}`);
+        const code = u.searchParams.get("code") || "";
+        const lang = String(u.searchParams.get("displayLanguage") || "en").startsWith("sv") ? "sv" : "en";
+        const rec = MOCK_FHIR_SCT[code];
+        if (!rec) {
+          res.writeHead(404, { ...headers, "content-type": "application/fhir+json" });
+          res.end(JSON.stringify({ resourceType: "OperationOutcome" }));
+          return;
+        }
+        res.writeHead(200, { ...headers, "content-type": "application/fhir+json" });
+        res.end(JSON.stringify({
+          resourceType: "Parameters",
+          parameter: [
+            { name: "display", valueString: rec[lang] },
+            { name: "property", part: [{ name: "code", valueCode: "inactive" }, { name: "value", valueBoolean: false }] },
+            ...rec.parents.map((p) => ({
+              name: "property",
+              part: [{ name: "code", valueCode: "parent" }, { name: "value", valueCode: p }],
+            })),
+          ],
+        }));
+        return;
+      }
+      if (req.url.startsWith("/slow-one.csv")) {
+        setTimeout(() => {
+          if (res.writableEnded) return;
+          res.writeHead(200, headers);
+          res.end(ONE_ROW);
+        }, 600);
+        return;
+      }
       if (req.url.startsWith("/one.csv")) { res.writeHead(200, headers); res.end(ONE_ROW); return; }
       if (req.url.startsWith("/list.csv")) { res.writeHead(200, headers); res.end(LIST_FLAT); return; }
       if (req.url.startsWith("/hier.csv")) { res.writeHead(200, headers); res.end(LIST_HIER); return; }
@@ -88,9 +139,44 @@ try {
     const baseTpl = await page.locator("#templateNow").innerText().catch(() => "");
     check("baseline: page without query shows IPS (not a list)", /International/.test(baseTpl) && !/Mapping suggestion list/.test(baseTpl), baseTpl);
     const href = await page.locator("#handoffDocs").getAttribute("href").catch(() => null);
-    check("header link to the developer guide", /mapper-handoff\.md$/.test(href || "") && /Connecting from another application/.test(await page.locator("#handoffDocs").innerText()), href);
-    const doc = await page.evaluate(async (h) => (await fetch(h)).ok, href);
-    check("developer guide is served", doc === true);
+    check("header link points to formatted mapper-handoff.html guide", /mapper-handoff\.html$/.test(href || "") && /Connecting from another application/.test(await page.locator("#handoffDocs").innerText()), href);
+    const splitterInfo = await page.evaluate(() => {
+      const grip = document.querySelector("#splitter .splitter-grip");
+      const dots = grip ? [...grip.querySelectorAll("span")] : [];
+      const r = grip?.getBoundingClientRect();
+      return {
+        exists: Boolean(grip),
+        dots: dots.length,
+        width: r?.width ?? 0,
+        height: r?.height ?? 0,
+        radius: grip ? getComputedStyle(grip).borderRadius : "",
+      };
+    });
+    check(
+      "horizontal pane #splitter uses matching three-dot pill grip",
+      splitterInfo.exists && splitterInfo.dots === 3 && splitterInfo.width >= 40 && splitterInfo.height >= 12 && splitterInfo.width > splitterInfo.height,
+      JSON.stringify(splitterInfo),
+    );
+    const rawMdOk = await page.evaluate(async (h) => (await fetch(h.replace(/\.html$/, ".md"))).ok, href);
+    check("raw mapper-handoff.md is still served", rawMdOk === true);
+
+    const docUrl = new URL(href, `${APP}/`).toString();
+    const docsPage = await open(docUrl, null);
+    await docsPage.page.waitForLoadState("networkidle");
+    const docsInfo = await docsPage.page.evaluate(() => ({
+      h1: document.querySelector("h1")?.textContent?.trim() || "",
+      hasPostMessage: (document.body.textContent || "").includes("termviz:load-map"),
+      bg: getComputedStyle(document.body).backgroundColor,
+    }));
+    check(
+      "mapper-handoff.html renders formatted documentation with styling",
+      /Connecting the TermViz mapping bench/.test(docsInfo.h1) && docsInfo.hasPostMessage && docsPage.errors.length === 0,
+      JSON.stringify({ ...docsInfo, errors: docsPage.errors }),
+    );
+    if (SHOT) {
+      await docsPage.page.screenshot({ path: "/tmp/termviz-handoff-docs.png", fullPage: false });
+    }
+    await docsPage.page.close();
     await page.close();
   }
 
@@ -143,7 +229,7 @@ try {
   // 1b. ?map= absolute cross-origin URL with CORS -> exactly one suggestion
   {
     const { page } = await open(`${APP}/termviz-mapper-test.html?map=${encodeURIComponent("http://localhost:45002/one.csv")}`);
-    await page.waitForFunction(() => /\b1 mapping suggestion\b/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
+    await page.waitForFunction(() => /(?:^|\D)1 mapping suggestion\b/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
     const n = await suggestionCount(page);
     check("?map= cross-origin URL with CORS", n === 1, `suggestions=${n}`);
     await page.close();
@@ -177,7 +263,7 @@ try {
   {
     const url = `${APP}/termviz-mapper-test.html?template=${encodeURIComponent("/models/International_Patient_Summary.opt")}&map=${encodeURIComponent("http://localhost:45002/one.csv")}`;
     const { page, errors } = await open(url);
-    await page.waitForFunction(() => /\b1 mapping suggestion\b/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 45000 }).catch(() => {});
+    await page.waitForFunction(() => /(?:^|\D)1 mapping suggestion\b/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 45000 }).catch(() => {});
     const n = await suggestionCount(page);
     const msg = await page.locator("#handoff").innerText().catch(() => "");
     check("?template= + ?map= together", n === 1 && !/could not/.test(msg) && errors.length === 0, `suggestions=${n} note="${msg}" errors=${errors.join("|")}`);
@@ -760,14 +846,20 @@ try {
     const expectedHrefs = [
       "termviz-mapper-test.html",
       "termviz-test-1-d3v7.html",
+      "prototyping/index.html",
+      "termviz-test-1-v2.html",
+      "AAUtemplateConverter-v2.html",
+      "LCP-v2.html",
+      "LCP2-v2.html",
       "termviz-test-1.html",
       "AAUtemplateConverter.html",
       "LCP.html",
       "LCP2.html",
     ];
     check(
-      "landing page separates 2026 additions from Original 2013 TermViz links",
+      "landing page separates 2026 additions, Nordic Ontoserver v2 updates, and Original 2013 TermViz links",
       landing.headings.some((h) => /2026/.test(h)) &&
+        landing.headings.some((h) => /Updated v2/.test(h)) &&
         landing.headings.some((h) => /Original 2013 TermViz/.test(h)) &&
         expectedHrefs.every((suffix) => landing.hrefs.some((h) => h?.endsWith(suffix))) &&
         errors.length === 0,
@@ -779,15 +871,72 @@ try {
     await page.close();
 
     const d3v7 = await open(`${APP}/termviz-test-1-d3v7.html`, null);
-    await d3v7.page.waitForFunction(() => document.querySelectorAll("#forceSvg circle").length > 0, null, { timeout: 20000 });
-    const d3v7Info = await d3v7.page.evaluate(() => ({
-      circles: document.querySelectorAll("#forceSvg circle").length,
-      linksToOriginal: Boolean(document.querySelector('a[href$="termviz-test-1.html"]')),
-    }));
+    await d3v7.page.waitForFunction(() => document.querySelectorAll("#forceSvg g.force-node").length === 16, null, { timeout: 20000 });
+    await d3v7.page.waitForTimeout(250);
+    const d3v7Info = await d3v7.page.evaluate(() => {
+      const svg = document.querySelector("#forceSvg");
+      const box = svg.getBoundingClientRect();
+      const circles = [...svg.querySelectorAll("g.force-node circle.node-ring")];
+      const inside = circles.every((c) => {
+        const r = c.getBoundingClientRect();
+        return r.left >= box.left + 2 && r.right <= box.right - 2 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2;
+      });
+      const rootNode = [...svg.querySelectorAll("g.force-node")].find((n) => n.__data__?.id === "138875005")?.getBoundingClientRect();
+      const leafTreeY = svg.querySelector("g.tree-node")?.getBoundingClientRect().top ?? 0;
+      const lcpInk = svg.querySelector("g.force-label-group.is-lcp .force-label.ink");
+      const lcpShadow = svg.querySelector("g.force-label-group.is-lcp .force-label.shadow");
+      const inkStyle = lcpInk ? getComputedStyle(lcpInk) : null;
+      const shadowStyle = lcpShadow ? getComputedStyle(lcpShadow) : null;
+      return {
+        nodeCount: circles.length,
+        insideViewport: inside,
+        rootAboveTree: Boolean(rootNode && rootNode.top < leafTreeY),
+        crosslinks: svg.querySelectorAll("path.crosslink").length,
+        treeNodes: svg.querySelectorAll("g.tree-node").length,
+        lcpCount: svg.querySelectorAll("g.force-node.is-lcp").length,
+        cpCount: svg.querySelectorAll("g.force-node.is-cp").length,
+        lcpInkFill: inkStyle?.fill || "",
+        lcpFontAligned: Boolean(inkStyle && shadowStyle && inkStyle.fontWeight === shadowStyle.fontWeight && inkStyle.fontSize === shadowStyle.fontSize),
+        linksToOriginal: Boolean(document.querySelector('a[href$="termviz-test-1.html"]')),
+        linksToV2: Boolean(document.querySelector('a[href$="termviz-test-1-v2.html"]')),
+      };
+    });
     check(
-      "D3 7 sample graph loads at termviz-test-1-d3v7.html and links to untouched 2013 page",
-      d3v7Info.circles > 0 && d3v7Info.linksToOriginal && d3v7.errors.length === 0,
+      "D3 7 sample graph stays inside #forceSvg viewport with unified dendrogram, crosslinks, and readable LCP",
+      d3v7Info.nodeCount === 16 &&
+        d3v7Info.insideViewport &&
+        d3v7Info.rootAboveTree &&
+        d3v7Info.crosslinks >= 3 &&
+        d3v7Info.treeNodes >= 18 &&
+        d3v7Info.lcpCount >= 1 &&
+        d3v7Info.cpCount >= 1 &&
+        d3v7Info.lcpInkFill !== "rgb(255, 255, 255)" &&
+        d3v7Info.lcpFontAligned &&
+        d3v7Info.linksToOriginal &&
+        d3v7Info.linksToV2 &&
+        d3v7.errors.length === 0,
       JSON.stringify({ ...d3v7Info, errors: d3v7.errors }),
+    );
+    if (SHOT) {
+      await d3v7.page.screenshot({ path: "/tmp/termviz-d3v7-check.png" });
+    }
+
+    // Verify LCP toggle, template click focus update, and resetView
+    await d3v7.page.click("#lcp");
+    const lcpAfterOff = await d3v7.page.locator("#forceSvg g.force-node.is-lcp").count();
+    await d3v7.page.click("#lcp");
+    const lcpAfterOn = await d3v7.page.locator("#forceSvg g.force-node.is-lcp").count();
+    await d3v7.page.evaluate(() => {
+      const target = [...document.querySelectorAll("#forceSvg g.tree-node")].find((g) => g.__data__?.data?.name === "dolor sit amet");
+      target?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    const crossAfterLeafClick = await d3v7.page.locator("#forceSvg path.crosslink").count();
+    await d3v7.page.click("#resetView");
+    const crossAfterReset = await d3v7.page.locator("#forceSvg path.crosslink").count();
+    check(
+      "D3 7 sample graph toggles LCP, updates focus crosslinks on template node click, and resets view",
+      lcpAfterOff === 0 && lcpAfterOn >= 1 && crossAfterLeafClick === 1 && crossAfterReset >= 3 && d3v7.errors.length === 0,
+      JSON.stringify({ lcpAfterOff, lcpAfterOn, crossAfterLeafClick, crossAfterReset, errors: d3v7.errors }),
     );
     await d3v7.page.close();
 
@@ -803,6 +952,225 @@ try {
       JSON.stringify({ ...origInfo, errors: orig.errors }),
     );
     await orig.page.close();
+  }
+
+  // 9. Updated -v2.html legacy apps (local D3 v2 + Nordic/FHIR adapter) and clean prototyping pages
+  {
+    const conv = await open(`${APP}/AAUtemplateConverter-v2.html`, null);
+    await conv.page.click("#convresionButton");
+    const convOut = await conv.page.locator("#outputTextarea").inputValue();
+    let parsedOk = false;
+    try {
+      const tree = JSON.parse(convOut);
+      parsedOk = Array.isArray(tree?.children) && tree.children.length > 0;
+    } catch {}
+    check("AAUtemplateConverter-v2.html converts CSV using local d3.v2.min.js", parsedOk && conv.errors.length === 0, `errors=${conv.errors.length}`);
+    await conv.page.close();
+
+    const lcp = await open(`${APP}/LCP-v2.html`, null);
+    await lcp.page.fill("#serverUrl", "http://localhost:45002/fhir");
+    await lcp.page.selectOption("#langSelect", "sv");
+    await lcp.page.click("#load");
+    await lcp.page.waitForFunction(() => /Anatomisk struktur|91723000/.test(document.querySelector("#main")?.textContent || ""), null, { timeout: 10000 });
+    const lcpText = await lcp.page.locator("#main").innerText();
+    check(
+      "LCP-v2.html computes least common parents from FHIR R4 $lookup endpoint",
+      /91723000/.test(lcpText) && /Anatomisk struktur/.test(lcpText) && lcp.errors.length === 0,
+      lcpText.slice(0, 140),
+    );
+    await lcp.page.close();
+
+    const lcp2 = await open(`${APP}/LCP2-v2.html`, null);
+    await lcp2.page.fill("#serverUrl", "http://localhost:45002/fhir");
+    await lcp2.page.click("#load");
+    await lcp2.page.waitForFunction(() => document.querySelectorAll("#main table tr").length > 5, null, { timeout: 10000 });
+    const lcp2Info = await lcp2.page.evaluate(() => ({
+      rows: document.querySelectorAll("#main table tr").length,
+      hasLcp: [...document.querySelectorAll("#main table td")].some((td) => td.textContent?.trim() === "LCP"),
+      text: document.querySelector("#main")?.textContent || "",
+    }));
+    check(
+      "LCP2-v2.html populates decorated LCP/CP table from FHIR R4 $lookup",
+      lcp2Info.rows >= 10 && lcp2Info.hasLcp && /Anatomical structure/.test(lcp2Info.text) && lcp2.errors.length === 0,
+      `rows=${lcp2Info.rows} hasLcp=${lcp2Info.hasLcp}`,
+    );
+    await lcp2.page.close();
+
+    const v2 = await open(`${APP}/termviz-test-1-v2.html`, null);
+    await v2.page.waitForFunction(() => document.querySelectorAll("#mainVis circle").length > 0, null, { timeout: 20000 });
+    const v2Initial = await v2.page.locator("#mainVis circle").count();
+    await v2.page.fill("#terminologyUriTextBox", "http://localhost:45002/fhir");
+    await v2.page.selectOption("#terminologyLang", "sv");
+    await v2.page.click("#loadTerminologyButton");
+    await v2.page.waitForFunction(() => /Anatomisk struktur/.test(document.querySelector("#mainVis")?.textContent || ""), null, { timeout: 15000 });
+    const v2Text = await v2.page.evaluate(() => document.querySelector("#mainVis")?.textContent || "");
+    check(
+      "termviz-test-1-v2.html renders offline graph on startup and fetches live FHIR R4 graph in Swedish",
+      v2Initial > 0 && /Anatomisk struktur/.test(v2Text) && v2.errors.length === 0,
+      JSON.stringify({ initialCircles: v2Initial, errors: v2.errors }),
+    );
+    await v2.page.close();
+
+    const protoIdx = await open(`${APP}/prototyping/index.html`, null);
+    await protoIdx.page.waitForLoadState("networkidle");
+    const protoIdxInfo = await protoIdx.page.evaluate(() => {
+      const html = document.documentElement.innerHTML;
+      const imgs = [...document.querySelectorAll("img")].map((img) => ({
+        src: img.getAttribute("src"),
+        ok: img.complete && img.naturalWidth > 0,
+      }));
+      return {
+        hasV8: /\bV8\b/.test(document.body.textContent || ""),
+        hasHardcodedGh: html.includes("erik-sundvalls-bots.github.io"),
+        hasLocalWorkspace: html.includes("/workspace/cdr-catalyst/"),
+        imgs,
+      };
+    });
+    check(
+      "prototyping/index.html covers V8 without hardcoded fork URLs or local workspace paths",
+      protoIdxInfo.hasV8 &&
+        !protoIdxInfo.hasHardcodedGh &&
+        !protoIdxInfo.hasLocalWorkspace &&
+        protoIdxInfo.imgs.every((i) => i.ok) &&
+        protoIdx.errors.length === 0,
+      JSON.stringify({ ...protoIdxInfo, errors: protoIdx.errors }),
+    );
+    if (SHOT) {
+      await protoIdx.page.screenshot({ path: "/tmp/termviz-proto-index.png", fullPage: true });
+    }
+    await protoIdx.page.close();
+
+    const protoOv = await open(`${APP}/prototyping/variants-overview.html`, null);
+    await protoOv.page.waitForLoadState("networkidle");
+    const protoOvInfo = await protoOv.page.evaluate(() => {
+      const html = document.documentElement.innerHTML;
+      const tableRows = [...document.querySelectorAll("table tbody tr")].map((tr) => tr.textContent || "");
+      const v8Img = [...document.querySelectorAll("img")].find((img) => (img.getAttribute("src") || "").includes("v8-multilingual-stack"));
+      return {
+        hasV8Row: tableRows.some((r) => /\bV8\b/.test(r)),
+        rowCount: tableRows.length,
+        hasHardcodedGh: html.includes("erik-sundvalls-bots.github.io"),
+        hasLocalWorkspace: html.includes("/workspace/cdr-catalyst/"),
+        v8ImgOk: Boolean(v8Img && v8Img.complete && v8Img.naturalWidth > 0),
+        allImgsOk: [...document.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0),
+      };
+    });
+    check(
+      "prototyping/variants-overview.html renders V8 row and screenshot cleanly with relative links",
+      protoOvInfo.hasV8Row &&
+        protoOvInfo.rowCount >= 8 &&
+        protoOvInfo.v8ImgOk &&
+        protoOvInfo.allImgsOk &&
+        !protoOvInfo.hasHardcodedGh &&
+        !protoOvInfo.hasLocalWorkspace &&
+        protoOv.errors.length === 0,
+      JSON.stringify({ ...protoOvInfo, errors: protoOv.errors }),
+    );
+    if (SHOT) {
+      await protoOv.page.screenshot({ path: "/tmp/termviz-proto-overview.png", fullPage: true });
+    }
+    await protoOv.page.close();
+  }
+
+  // 10. External launches (?map= or postMessage host) do not load default IPS and show Loading on delay
+  {
+    const slowPage = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+    const slowErrors = [];
+    const slowUrls = [];
+    slowPage.on("pageerror", (e) => slowErrors.push(e.message));
+    slowPage.on("request", (req) => slowUrls.push(req.url()));
+    await slowPage.goto(`${APP}/termviz-mapper-test.html?lang=en&map=${encodeURIComponent("http://localhost:45002/slow-one.csv")}`, { waitUntil: "domcontentloaded" });
+    await slowPage.waitForSelector("#snomedLoading:not([hidden])", { timeout: 5000 });
+    const duringLoad = await slowPage.evaluate(() => ({
+      loadingText: document.querySelector("#snomedLoadingText")?.textContent?.trim() || "",
+      tpl: document.querySelector("#templateNow")?.textContent || "",
+      circles: document.querySelectorAll("#snomedSvg circle").length,
+      emptyHidden: document.querySelector("#snomedEmpty")?.hidden ?? false,
+    }));
+    if (SHOT) {
+      await slowPage.screenshot({ path: "/tmp/termviz-loading.png" });
+    }
+    await slowPage.waitForFunction(() => /(?:^|\D)1 mapping suggestion\b/.test(document.querySelector("#stats")?.textContent || ""), null, { timeout: 30000 });
+    const afterLoad = await slowPage.evaluate(() => ({
+      loadingHidden: document.querySelector("#snomedLoading")?.hidden ?? false,
+      tpl: document.querySelector("#templateNow")?.textContent || "",
+    }));
+    const requestedIps = slowUrls.some((u) => u.includes("International_Patient_Summary.opt"));
+    check(
+      "delayed ?map= shows Loading state without fetching or flashing default IPS",
+      !requestedIps &&
+        /Loading/.test(duringLoad.loadingText) &&
+        !/International/.test(duringLoad.tpl) &&
+        duringLoad.circles === 0 &&
+        duringLoad.emptyHidden &&
+        afterLoad.loadingHidden &&
+        /Mapping suggestion list/.test(afterLoad.tpl) &&
+        slowErrors.length === 0,
+      JSON.stringify({ requestedIps, duringLoad, afterLoad, slowErrors }),
+    );
+    await slowPage.close();
+
+    // Delayed host postMessage: wait 350ms after termviz:ready before posting map
+    const host = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+    const hostUrls = [];
+    host.on("request", (req) => hostUrls.push(req.url()));
+    await host.goto("http://localhost:45002/host.html");
+    await host.evaluate((app) => {
+      window.inbox = [];
+      window.addEventListener("message", (e) => window.inbox.push({ origin: e.origin, data: e.data }));
+      const frame = document.createElement("iframe");
+      frame.id = "tv";
+      frame.style.cssText = "width:1400px;height:800px";
+      frame.src = `${app}/termviz-mapper-test.html?lang=en`;
+      document.body.append(frame);
+    }, APP);
+    await host.waitForFunction(() => window.inbox.some((m) => m.data?.type === "termviz:ready"), null, { timeout: 20000 });
+    await host.waitForTimeout(350);
+    const inner = host.frames().find((f) => f.url().includes("termviz-mapper-test"));
+    const whileWaiting = await inner.evaluate(() => ({
+      loadingHidden: document.querySelector("#snomedLoading")?.hidden ?? true,
+      loadingText: document.querySelector("#snomedLoadingText")?.textContent?.trim() || "",
+      treeHidden: document.querySelector("#bench")?.classList.contains("is-tree-hidden") ?? false,
+      tpl: document.querySelector("#templateNow")?.textContent || "",
+      circles: document.querySelectorAll("#snomedSvg circle").length,
+    }));
+    await host.evaluate((csv) => document.querySelector("#tv").contentWindow.postMessage({ type: "termviz:load-map", csv }, "*"), ONE_ROW);
+    await host.waitForFunction(() => window.inbox.some((m) => m.data?.type === "termviz:map-loaded"), null, { timeout: 30000 });
+    const afterPost = await inner.evaluate(() => ({
+      loadingHidden: document.querySelector("#snomedLoading")?.hidden ?? false,
+      stats: document.querySelector("#stats")?.textContent || "",
+    }));
+    const hostRequestedIps = hostUrls.some((u) => u.includes("International_Patient_Summary.opt"));
+    check(
+      "hosted iframe awaiting postMessage shows Loading without IPS flash or bottom tree",
+      !hostRequestedIps &&
+        !whileWaiting.loadingHidden &&
+        /Loading/.test(whileWaiting.loadingText) &&
+        whileWaiting.treeHidden &&
+        !/International/.test(whileWaiting.tpl) &&
+        whileWaiting.circles === 0 &&
+        afterPost.loadingHidden &&
+        /(?:^|\D)1 mapping suggestion\b/.test(afterPost.stats),
+      JSON.stringify({ hostRequestedIps, whileWaiting, afterPost }),
+    );
+    await host.close();
+
+    // Failed ?map= still skips IPS cleanly
+    const failPage = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+    const failUrls = [];
+    failPage.on("request", (req) => failUrls.push(req.url()));
+    await failPage.goto(`${APP}/termviz-mapper-test.html?lang=en&map=${encodeURIComponent("http://localhost:45002/missing.csv")}`);
+    await failPage.waitForFunction(() => document.querySelector("#handoff") && !document.querySelector("#handoff").hidden && /404/.test(document.querySelector("#handoff").textContent), null, { timeout: 20000 });
+    const failState = await failPage.evaluate(() => ({
+      loadingHidden: document.querySelector("#snomedLoading")?.hidden ?? false,
+      tpl: document.querySelector("#templateNow")?.textContent || "",
+    }));
+    check(
+      "failed ?map= shows error without fetching default IPS",
+      !failUrls.some((u) => u.includes("International_Patient_Summary.opt")) && failState.loadingHidden && !/International/.test(failState.tpl),
+      JSON.stringify({ failUrls: failUrls.filter((u) => u.includes(".opt")), ...failState }),
+    );
+    await failPage.close();
   }
 } finally {
   await browser.close();

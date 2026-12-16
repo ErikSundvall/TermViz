@@ -3,34 +3,41 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TermViz sample — D3 7</title>
+    <title>TermViz · Sample graph (D3 7)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/mapper.css" />
-    <style>
-      main { display: block; }
-      .stage { height: 68vh; background: var(--sea); }
-      .substage { height: 42vh; background: var(--paper); border-top: 1px solid var(--line); }
-    </style>
   </head>
-  <body>
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">TermViz · D3 <span id="d3version"></span></p>
+  <body class="legacy-page">
+    <header class="legacy-topbar">
+      <div class="legacy-title">
+        <p class="eyebrow">TermViz · D3 <span id="d3version">7</span></p>
         <h1>Sample graph</h1>
-        <p class="lede">
-          The cardiovascular fragment shipped with the 2013 demo, drawn with the D3 7 force layout.
-          Arrows run from the more specific concept toward its parent.
-          <a href="%BASE_URL%termviz-test-1.html">The original 2013 D3 v2 page</a> is preserved untouched.
-          <a href="%BASE_URL%termviz-mapper-test.html">Open the IPS mapping bench.</a>
+        <p class="legacy-sub">
+          2013 cardiovascular SNOMED CT hierarchy (top) and inverted clinical template dendrogram (bottom), redrawn with D3 7.
+          <a href="%BASE_URL%termviz-test-1.html">Original 2013 D3 v2</a> ·
+          <a href="%BASE_URL%termviz-test-1-v2.html">2013 v2 (Nordic Ontoserver)</a> ·
+          <a href="%BASE_URL%termviz-mapper-test.html">IPS mapping bench</a>
         </p>
       </div>
-      <button id="lcp" class="text-button is-on" type="button">Highlight least common parent</button>
+      <div class="legacy-actions">
+        <button id="lcp" class="legacy-btn is-on" type="button" aria-pressed="true">Highlight least common parent</button>
+        <button id="allLabels" class="legacy-btn" type="button" aria-pressed="false">Show all labels</button>
+        <button id="resetView" class="legacy-btn" type="button">Reset view</button>
+      </div>
     </header>
-    <div class="viewport stage"><svg id="forceSvg" role="img" aria-label="Sample SNOMED graph"></svg></div>
-    <div class="viewport substage"><svg id="treeSvg" role="img" aria-label="Sample template tree"></svg></div>
-    <script src="%BASE_URL%least-common-parent.js"></script>
+    <div class="legacy-legend" aria-label="Legend">
+      <span class="legend-item"><span class="legend-swatch is-focus"></span>Focus concept</span>
+      <span class="legend-item"><span class="legend-swatch is-lcp"></span>Least common parent</span>
+      <span class="legend-item"><span class="legend-swatch is-cp"></span>Common parent</span>
+      <span class="legend-item"><span class="legend-swatch is-hover"></span>Hover / Child / Parent</span>
+      <span class="legend-item"><span class="legend-line"></span>Template cross-link</span>
+      <span class="legend-hint">Drag concepts to pin · Click to toggle pin · Click template nodes to filter focus</span>
+    </div>
+    <main class="legacy-stage">
+      <svg id="forceSvg" role="img" aria-label="TermViz SNOMED CT and template sample visualization"></svg>
+    </main>
     <script type="module" src="/src/legacy.js"></script>
   </body>
 </html>

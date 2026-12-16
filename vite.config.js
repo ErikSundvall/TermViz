@@ -4,9 +4,13 @@ import { defineConfig } from "vite";
 
 const ORIGINAL_2013_PAGES = new Set([
   "/termviz-test-1.html",
+  "/termviz-test-1-v2.html",
   "/AAUtemplateConverter.html",
+  "/AAUtemplateConverter-v2.html",
   "/LCP.html",
+  "/LCP-v2.html",
   "/LCP2.html",
+  "/LCP2-v2.html",
 ]);
 
 function serveOriginal2013Pages() {

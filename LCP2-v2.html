@@ -1,0 +1,109 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>SNOVIEW · LCP2 v2 (Nordic Ontoserver)</title>
+    <script src="./js/nordic-snomed-compat.js"></script>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; margin: 20px; color: #1c2430; }
+      .v2-note { margin-bottom: 12px; padding: 8px 12px; background: #f4f6f7; border: 1px solid #d0d7de; border-radius: 6px; font-size: 13px; }
+      .v2-note a { color: #0f6e6b; }
+      #stylized { padding: 12px; background: #fafafa; border: 1px solid #ddd; border-radius: 6px; max-width: 720px; }
+      label { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+      input[type="text"], select, textarea { margin-top: 4px; padding: 5px 8px; font-family: monospace; font-size: 13px; }
+      button { margin-top: 10px; padding: 6px 14px; font-weight: 600; cursor: pointer; }
+      #status { margin-top: 10px; font-size: 13px; color: #0f6e6b; font-weight: 600; }
+      #status.is-error { color: #9d2828; }
+      #main { margin-top: 16px; }
+      table { border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+      th, td { border: 1px solid #d5cdbf; padding: 5px 10px; text-align: left; }
+      th { background: #f3efe6; }
+      #footer { margin-top: 24px; color: #5c675f; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="v2-note">
+      <strong>LCP2 v2 (Nordic Ontoserver)</strong> — updated from <code>LCP2.html</code> to query FHIR R4 Ontoserver instead of the retired AAU PHP server.
+      <a href="index.html">← TermViz home</a> · <a href="LCP2.html">Original 2013 LCP2.html</a>
+    </div>
+
+    <div id="wrapper">
+      <div id="header"><h1>SNOVIEW · LCP Decorator (v2)</h1></div>
+      <div id="content">
+        <div id="sidebar">
+          <div id="stylized" class="myform">
+            <label>Input focus set (comma-separated SNOMED CT IDs):
+              <br />
+              <textarea id="userInput" cols="44" rows="3">59820001,281827007,22943007</textarea>
+            </label>
+            <label>Terminology server (FHIR R4):
+              <br />
+              <input id="serverUrl" type="text" size="46" value="https://tx-nordics.fhir.org/fhir/r4" />
+            </label>
+            <label>Language:
+              <select id="langSelect">
+                <option value="en" selected="selected">English (International)</option>
+                <option value="sv">Svenska (Swedish edition)</option>
+              </select>
+            </label>
+            <button id="load" type="button">Load &amp; decorate</button>
+            <p style="font-size:12px;color:#5c675f;margin-bottom:0;">Decorates nodes and logs results to both the table below and the browser console.</p>
+            <div id="status"></div>
+          </div>
+        </div>
+        <div id="main"></div>
+      </div>
+      <div id="footer">Anne Randorff Højen, Aalborg Universitet &amp; Erik Sundvall, Linköping University (2013; v2 Nordic Ontoserver adapter 2026)</div>
+    </div>
+
+    <script>
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      document.getElementById("load").onclick = function () { run(); };
+
+      function run() {
+        var btn = document.getElementById("load");
+        var status = document.getElementById("status");
+        var main = document.getElementById("main");
+        var input = document.getElementById("userInput").value;
+        var serverUrl = document.getElementById("serverUrl").value;
+        var lang = document.getElementById("langSelect").value;
+
+        btn.disabled = true;
+        status.className = "";
+        status.textContent = "Querying " + serverUrl + "...";
+        main.innerHTML = "";
+
+        TermVizNordic.fetchSnomedGraph(input, {
+          serverUrl: serverUrl,
+          lang: lang,
+          onProgress: function (p) {
+            status.textContent = "Fetching SNOMED CT concepts (" + p.fetched + " checked)...";
+          }
+        })
+          .then(function (data) {
+            var analysis = TermVizNordic.decorateLcpNodes(data.links, data.nodes, input);
+            console.log("commonParents:", analysis.commonParents);
+            console.log("leastCommonParents:", analysis.leastCommonParents);
+            console.log("links, nodes:", data.links, data.nodes);
+
+            status.textContent = "Decorated " + data.nodes.length + " nodes (" + analysis.commonParents.length + " common parents, " + analysis.leastCommonParents.length + " LCPs).";
+            var rows = data.nodes.map(function (n) {
+              var role = n.lcp ? "LCP" : (n.cp ? "CP" : "");
+              return "<tr><td><code>" + escapeHtml(n.id) + "</code></td><td>" + escapeHtml(n.term) + "</td><td><strong>" + role + "</strong></td><td>" + (n.cp_dist != null ? n.cp_dist : "") + "</td><td>" + (n.lcp_ic ? escapeHtml(n.lcp_ic.join(", ")) : "") + "</td></tr>";
+            }).join("");
+            main.innerHTML = "<table><thead><tr><th>Concept ID</th><th>Term</th><th>Role</th><th>Min dist</th><th>Least common for</th></tr></thead><tbody>" + rows + "</tbody></table>";
+          })
+          .catch(function (err) {
+            status.className = "is-error";
+            status.textContent = err && err.message ? err.message : String(err);
+          })
+          .finally(function () {
+            btn.disabled = false;
+          });
+      }
+    </script>
+  </body>
+</html>

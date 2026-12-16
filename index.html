@@ -27,7 +27,34 @@
           </a>
           <a href="%BASE_URL%termviz-test-1-d3v7.html">
             Sample graph (D3 7 port)
-            <span>The 2013 cardiovascular fragment redrawn with the D3 7.9.2 force layout and least-common-parent highlight.</span>
+            <span>The 2013 cardiovascular SNOMED CT DAG and inverted template dendrogram redrawn in a single unified D3 7.9.2 canvas with cross-links and least-common-parent highlight.</span>
+          </a>
+          <a href="%BASE_URL%prototyping/index.html">
+            Multi-system clinical prototyping (V1–V8)
+            <span>Progression of TermViz prototypes comparing DAG / archetype visualisations, ending with V8's multilingual Swedish/English SNOMED CT, ICD-10-SE, KVÅ, ATC, NPU, and <code>ehrtslib</code> stack.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="landing-section landing-legacy">
+        <h2>Updated v2 of the 2013 apps (Nordic Ontoserver)</h2>
+        <p class="section-note">Drop-in v2 updates pointing live terminology lookups to <code>https://tx-nordics.fhir.org/fhir/r4</code> (replacing the retired AAU PHP endpoint) and local <code>d3.v2.min.js</code>.</p>
+        <div class="cards">
+          <a href="%BASE_URL%termviz-test-1-v2.html">
+            TermViz D3 v2 + Nordic Ontoserver (<code>termviz-test-1-v2.html</code>)
+            <span>Bundled cardiovascular graph on startup plus live English / Swedish SNOMED CT fetching from the Nordic Ontoserver.</span>
+          </a>
+          <a href="%BASE_URL%AAUtemplateConverter-v2.html">
+            AAU template converter v2 (<code>AAUtemplateConverter-v2.html</code>)
+            <span>CSV-to-JSON template converter updated to use bundled local <code>d3.v2.min.js</code> instead of the retired HTTP CDN script.</span>
+          </a>
+          <a href="%BASE_URL%LCP-v2.html">
+            Least common parent v2 (<code>LCP-v2.html</code>)
+            <span>Live least-common-parent analysis for arbitrary SNOMED CT focus IDs via FHIR R4 <code>CodeSystem/$lookup</code>.</span>
+          </a>
+          <a href="%BASE_URL%LCP2-v2.html">
+            Least common parent console demo v2 (<code>LCP2-v2.html</code>)
+            <span>Console &amp; table walkthrough of LCP decoration using Nordic Ontoserver parents instead of retired AAU lookups.</span>
           </a>
         </div>
       </section>

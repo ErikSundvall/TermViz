@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connecting the TermViz mapping bench to another application</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --paper: #f3efe6;
+        --paper-deep: #e7e1d4;
+        --ink: #1c2430;
+        --muted: #5c675f;
+        --line: #d5cdbf;
+        --teal: #0f6e6b;
+        --teal-deep: #0b4f4d;
+        --card: #fffdf8;
+        --shadow: 0 10px 30px rgba(28, 36, 48, 0.06);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 36px 20px 72px;
+      }
+      .doc-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin-bottom: 18px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .doc-nav a {
+        color: var(--teal-deep);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .doc-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 28px 32px;
+        box-shadow: var(--shadow);
+      }
+      .eyebrow {
+        margin: 0 0 6px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--teal-deep);
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-family: Fraunces, Georgia, serif;
+        font-weight: 560;
+        font-size: clamp(26px, 4vw, 34px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        margin: 28px 0 10px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-family: Fraunces, Georgia, serif;
+        font-weight: 560;
+        font-size: 21px;
+        color: var(--ink);
+      }
+      h3 {
+        margin: 20px 0 8px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--teal-deep);
+      }
+      p { margin: 0 0 12px; }
+      ul, ol { margin: 8px 0 14px; padding-left: 22px; }
+      li { margin: 5px 0; }
+      a { color: var(--teal-deep); }
+      code {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font-size: 0.9em;
+        background: rgba(28, 36, 48, 0.06);
+        border-radius: 5px;
+        padding: 1px 5px;
+      }
+      pre {
+        margin: 12px 0 16px;
+        padding: 14px 16px;
+        background: #f6f2e8;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow-x: auto;
+        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      pre code {
+        background: transparent;
+        padding: 0;
+        border-radius: 0;
+        font-size: inherit;
+      }
+      .tw { overflow-x: auto; margin: 12px 0 16px; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th, td {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      thead th {
+        background: rgba(231, 225, 212, 0.45);
+        font-weight: 700;
+      }
+      .callout {
+        margin: 14px 0 18px;
+        padding: 12px 15px;
+        border-left: 4px solid var(--teal);
+        background: #edf5f4;
+        border-radius: 8px;
+        font-size: 14.5px;
+      }
+      @media (max-width: 640px) {
+        main { padding: 18px 12px 48px; }
+        .doc-card { padding: 20px 18px; border-radius: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav class="doc-nav" aria-label="Documentation navigation">
+        <a href="termviz-mapper-test.html">&larr; Mapping bench</a>
+        <a href="./">TermViz home</a>
+        <a href="mapper-handoff.md">Raw Markdown (<code>mapper-handoff.md</code>)</a>
+        <a href="https://github.com/ErikSundvall/TermViz/blob/master/public/mapper-handoff.md" target="_blank" rel="noreferrer">View on GitHub</a>
+      </nav>
+
+      <article class="doc-card">
+        <p class="eyebrow">TermViz Integration Guide</p>
+        <h1>Connecting the TermViz mapping bench to another application</h1>
+        <p>
+          This note is for a developer who has an application that already generates SNOMED CT mapping
+          suggestions and wants to use the TermViz mapping bench as an extra visualiser and review tool.
+        </p>
+        <p>
+          The bench is a static web page. It runs entirely in the browser; there is no server component.
+        </p>
+
+        <h2>Where the code is</h2>
+        <ul>
+          <li>Repository: <a href="https://github.com/ErikSundvall/TermViz" target="_blank" rel="noreferrer">github.com/ErikSundvall/TermViz</a> (MIT licence)</li>
+          <li>Page: <a href="termviz-mapper-test.html"><code>termviz-mapper-test.html</code></a>, published at <a href="https://eriksundvall.github.io/TermViz/termviz-mapper-test.html" target="_blank" rel="noreferrer">eriksundvall.github.io/TermViz/termviz-mapper-test.html</a></li>
+          <li>Logic: <code>src/mapper.js</code></li>
+          <li>Snap2SNOMED reader and writer: <code>src/snap2snomed.js</code></li>
+          <li>Run it locally: <code>npm install</code>, then <code>npm run dev</code> (port <code>44731</code>, open <code>/termviz-mapper-test.html</code>)</li>
+        </ul>
+
+        <h2>Using it by hand</h2>
+        <p>
+          When opened directly with no external query parameters or host window, the page opens on the
+          International Patient Summary template with a sample set of suggestions.
+        </p>
+        <ul>
+          <li><strong>Load template</strong> takes an openEHR template (OPT, OET, web template JSON or ADL), as a file or from a URL.</li>
+          <li>
+            <strong>Load mapping suggestions</strong> takes a Snap2SNOMED CSV or TSV, as a file or from a URL. The columns are:
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr><th>Column</th><th>Meaning</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>source_code</code></td>
+                    <td>The source item. For an openEHR template this is the path, for example <code>openEHR-EHR-CLUSTER.medication.v1/items[at0071]</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>source_display</code></td>
+                    <td>A label for the source item.</td>
+                  </tr>
+                  <tr>
+                    <td><code>target_code</code></td>
+                    <td>The suggested SNOMED CT concept id.</td>
+                  </tr>
+                  <tr>
+                    <td><code>target_display</code></td>
+                    <td>The suggested concept's term.</td>
+                  </tr>
+                  <tr>
+                    <td><code>relationship_type</code></td>
+                    <td><code>TARGET_EQUIVALENT</code>, <code>TARGET_BROADER</code>, <code>TARGET_NARROWER</code> or <code>TARGET_INEXACT</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            Several rows can share one <code>source_code</code>.
+          </li>
+          <li>
+            In the page you can accept (<strong>OK</strong>) or dismiss each suggestion, change its relationship, and add a concept from the graph.
+            <strong>Download map</strong> saves the reviewed map as <code>snap2snomed-reviewed.csv</code>.
+          </li>
+        </ul>
+
+        <h2>Handing over a list from your application</h2>
+        <p>
+          There is no server API, and a POST cannot be used: the page is static, and GitHub Pages answers a POST with <code>405</code>.
+          Use one of the two ways below, or load a file by hand.
+        </p>
+
+        <div class="callout">
+          <strong>Clean external startup:</strong> when launched via <code>?map=</code>, <code>?template=</code>, or inside another application
+          (<code>window.open</code> / <code>&lt;iframe&gt;</code>), the bench skips loading the default International Patient Summary example
+          and displays a <strong>Loading…</strong> indicator (after a brief delay) until the supplied template, map, or
+          <code>termviz:load-map</code> message arrives.
+        </div>
+
+        <h3>1. A link: <code>?map=&lt;url&gt;</code></h3>
+        <pre><code>https://eriksundvall.github.io/TermViz/termviz-mapper-test.html?map=https%3A%2F%2Fexample.org%2Fmy-map.csv</code></pre>
+        <ul>
+          <li>The address is URL-encoded and must be <code>http</code> or <code>https</code>.</li>
+          <li>The page skips loading the default IPS example, fetches the map with <code>GET</code>, and applies it cleanly. If the fetch fails, or the file is not a map, the reason is shown under the header.</li>
+          <li>Optional <code>?template=&lt;url&gt;</code> loads a template from a URL in place of the International Patient Summary, like <strong>Load template</strong>. If it cannot be loaded, the page falls back to the International Patient Summary and skips the map.</li>
+          <li><strong>CORS:</strong> the map must be readable from another origin, so your server has to send <code>Access-Control-Allow-Origin</code>. GitHub Pages and <code>raw.githubusercontent.com</code> do. If you cannot send that header, use <code>postMessage</code> with the CSV text instead.</li>
+          <li>Optional <code>?list=1</code> (or <code>?mode=list</code>) shows the map as a plain list; see below.</li>
+          <li>Optional <code>?lang=sv</code> or <code>?lang=en</code> sets the UI and SNOMED CT lookup language (defaults to Swedish <code>sv</code>, using the Swedish SNOMED CT edition <code>45991000052106</code>; users can switch between <em>Svenska</em> and <em>English</em> at any time in the top bar, or the host can pass <code>lang: "sv" | "en"</code> on <code>termviz:load-map</code>).</li>
+        </ul>
+
+        <h3>2. <code>postMessage</code></h3>
+        <p>
+          Open the bench in a popup or an iframe and send it a message. The bench does not load the default IPS example
+          while hosted in another window; instead it stays in a loading state (hiding the bottom tree pane) and posts
+          <code>{ type: "termviz:ready" }</code> to <code>window.opener</code> and <code>window.parent</code> as soon as it listens.
+          A map that arrives earlier is queued until the page is ready.
+        </p>
+
+        <div class="tw">
+          <table>
+            <thead>
+              <tr><th>Message</th><th>Direction</th><th>Shape</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>load a map from text</td>
+                <td>application &rarr; bench</td>
+                <td><code>{ type: "termviz:load-map", csv: "&lt;csv text&gt;", lang?: "sv" | "en" }</code></td>
+              </tr>
+              <tr>
+                <td>load a map from a URL</td>
+                <td>application &rarr; bench</td>
+                <td><code>{ type: "termviz:load-map", url: "https://…", lang?: "sv" | "en" }</code> (GET, needs CORS)</td>
+              </tr>
+              <tr>
+                <td>ready</td>
+                <td>bench &rarr; application</td>
+                <td><code>{ type: "termviz:ready" }</code></td>
+              </tr>
+              <tr>
+                <td>success</td>
+                <td>bench &rarr; application</td>
+                <td><code>{ type: "termviz:map-loaded", attached: &lt;n&gt;, skipped: &lt;n&gt;, missing: [...], mode: "template" | "list" }</code></td>
+              </tr>
+              <tr>
+                <td>failure</td>
+                <td>bench &rarr; application</td>
+                <td><code>{ type: "termviz:map-error", message: "..." }</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <code>attached</code> is the number of items that received suggestions, <code>skipped</code> the number of rows left out
+          because their SNOMED CT code is inactive or unknown, and <code>missing</code> the source paths that are not in the loaded template.
+          A <code>load-map</code> message may carry an <code>id</code>, which is echoed in the reply, and <code>listOnly: true</code> to force the list view.
+          The reply goes to the sender, with the sender's origin as target. Other message types are ignored, and a message can only load a map.
+        </p>
+
+        <pre><code>const origin = "https://eriksundvall.github.io";
+const bench = window.open(`${origin}/TermViz/termviz-mapper-test.html`);
+
+window.addEventListener("message", (event) => {
+  if (event.source !== bench) return;
+  const msg = event.data;
+  if (msg?.type === "termviz:ready") {
+    bench.postMessage({ type: "termviz:load-map", csv: mapAsCsvText }, origin);
+  } else if (msg?.type === "termviz:map-loaded") {
+    console.log(`Loaded ${msg.attached} items (${msg.mode})`);
+  } else if (msg?.type === "termviz:map-error") {
+    console.warn(msg.message);
+  }
+});</code></pre>
+        <p>For an iframe, use <code>iframe.contentWindow</code> in place of <code>bench</code>.</p>
+
+        <h2>A list without an information model</h2>
+        <p>
+          Your data may be just a list of suggestions, with no template. The bench then shows the list itself in the lower panel,
+          as a tree, and the SNOMED CT graph above still shows the suggested concepts. The review controls (<strong>OK</strong>,
+          <strong>Dismiss</strong>, relationship) work on the list items. When opened from another application (via
+          <code>iframe</code>, <code>window.open</code>, or <code>postMessage</code>) and there is only a single source node in the lower panel,
+          that panel is hidden automatically so the SNOMED CT graph uses the full height.
+        </p>
+        <p>A map handed over by your application (<code>?map=</code> or a <code>termviz:load-map</code> message) is shown as a list when any of these holds:</p>
+        <ol>
+          <li>
+            no template was supplied: no working <code>?template=</code>, and none loaded with <strong>Load template</strong>.
+            This is the case even when every <code>source_code</code> is an openEHR path that exists in the default International Patient Summary template,
+            so opening <code>termviz-mapper-test.html?map=&lt;url&gt;</code> shows the list, not IPS;
+          </li>
+          <li>
+            the caller asks for it: <code>?list=1</code>, <code>?mode=list</code> or <code>listOnly: true</code>, also when a template was supplied.
+          </li>
+        </ol>
+        <p>
+          To match the map against a template, supply the template too: <code>?template=&lt;url&gt;&amp;map=&lt;url&gt;</code>,
+          or load the template with <strong>Load template</strong> first. If <code>?template=</code> cannot be loaded, the page falls back
+          to the default template and does not load the map. A page opened directly without query parameters or a host window still shows
+          the default International Patient Summary template with its sample suggestions.
+        </p>
+        <p>
+          The <strong>Load mapping suggestions</strong> dialog on the page is different: it attaches the map to the template currently shown,
+          which may be the default IPS. It switches to a list only when the codes do not fit the template shown and no template was chosen explicitly.
+        </p>
+        <p>If you supplied a template and the map does not match it, the page reports an error instead.</p>
+        <p>
+          The tree is built from the <code>source_code</code> values. A slash-separated code such as <code>Vitals/Blood pressure/Systolic</code>
+          gives a hierarchy. Any other code, such as <code>LAB-123</code>, is one item directly under the root. The label is
+          <code>source_display</code> when there is one. The suggested concepts are listed under each item in the side list and drawn in the SNOMED CT graph.
+          The tree starts turned once, as if <strong>Rotate tree</strong> had been pressed once (root at the left), and <strong>Rotate tree</strong> still works.
+        </p>
+        <p>Loading a map with <strong>Load mapping suggestions</strong> that matches the template brings the template back, in the default orientation.</p>
+      </article>
+    </main>
+  </body>
+</html>
